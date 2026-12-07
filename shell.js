@@ -1,4 +1,6 @@
-/* Game shell. Plain JS, zero external dependencies, works on file:// and HTTP. */
+/* Winter Edition Game Shell — ENG / RU / UZB i18n, Dark/Light themes, Snowfall, Fireworks & 3D Door transitions.
+ * Plain JS, zero external dependencies, works on file://, localhost, and GitHub Pages.
+ */
 (function () {
   "use strict";
 
@@ -13,31 +15,32 @@
   var LANG_KEY = "ml-escape:lang";
   var THEME_KEY = "ml-escape:theme";
   var CODE_RE = /^[A-Z0-9]{4,12}$/;
+  var REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var I18N = {
     en: {
-      docTitle: "ML Escape Room",
+      docTitle: "ML Escape Room · Winter Edition",
       brand: "ML Escape Room",
-      brandSub: "Interactive ML Puzzles",
+      brandSub: "Winter Edition · Interactive ML",
       navDemo: "Example room",
       navCheck: "Check rooms",
       navRestart: "Restart",
       themeToLight: "Light",
       themeToDark: "Dark",
-      heroBadge: "Diagnostic Vault",
+      heroBadge: "❄ Winter ML Vault · AI-M6",
       readyPill: function (r, total) { return r + " / " + total + " ready"; },
-      startLead: "Solve each machine learning puzzle room to reveal its exit code. Enter the code under the room to unlock the next door.",
-      how1: "Solve the ML puzzle inside the room",
+      startLead: "Solve each winter ML chamber to earn its exit code. Enter the code below to unlock the next frosty door.",
+      how1: "Solve the ML puzzle inside the winter chamber",
       how2: "Reveal the exit code word",
-      how3: "Type the code below to unlock the next room",
+      how3: "Enter the code below to unlock the frosty door",
       roomsHeading: "Escape Sequence",
-      startBtn: "Start Escape",
+      startBtn: "Enter the Vault",
       continueBtn: "Continue Escape",
       seeResultBtn: "View Summary",
       noteNone: "No room is ready yet. Open the Example room to see how a finished room works.",
       noteReady: function (r, total) {
         return r === total
-          ? "All " + total + " rooms are ready to play."
+          ? "All " + total + " winter chambers are ready to play."
           : r + " of " + total + " rooms ready. Rooms under construction are skipped.";
       },
       tagSolved: "✓ Solved",
@@ -50,17 +53,19 @@
       ofWord: "of",
       lockLabel: "Door code word",
       lockSub: "Solve the puzzle above, then enter the code word shown in the exit box.",
-      lockSubReady: "Code unlocked! Enter the code shown above to open the next door.",
+      lockSubReady: "Chamber solved! Enter the code shown above to unlock the vault door.",
       codePlaceholder: "ENTER CODE",
-      openDoorBtn: "Open door",
+      openDoorBtn: "Unlock door",
       errEmptyCode: "Type the code word first.",
       errWrongCode: "That code does not open the door. Check the room again.",
-      msgDoorNext: "Door opened! Welcome to the next room.",
-      msgRoomSolved: "Room solved! Enter the code word shown above to open the door.",
-      endBadge: "All Doors Unlocked",
+      msgDoorNext: "Door unlocked! Stepping into the next winter chamber.",
+      msgRoomSolved: "Chamber solved! Enter the code word shown above to open the door.",
+      doorOpening: "Door unlocking...",
+      doorEscaped: "Final gate opening!",
+      endBadge: "✨❄ Escape Complete",
       endTitle: "You escaped!",
       endLead: function (n, skipped) {
-        var s = "You solved " + n + " room" + (n === 1 ? "" : "s") + ".";
+        var s = "You unlocked all " + n + " winter chamber" + (n === 1 ? "" : "s") + ".";
         if (skipped.length) { s += " Still under construction: " + skipped.join(", ") + "."; }
         return s;
       },
@@ -72,29 +77,29 @@
       confirmRestart: function (name) { return "Clear progress for \"" + name + "\" and start over?"; }
     },
     ru: {
-      docTitle: "ML Escape Room",
+      docTitle: "ML Escape Room · Зимний выпуск",
       brand: "ML Escape Room",
-      brandSub: "Интерактивные ML-задачи",
-      navDemo: "Пример комнаты",
+      brandSub: "Winter Edition · Задачи ML",
+      navDemo: "Демо-комната",
       navCheck: "Проверка комнат",
-      navRestart: "Сброс",
+      navRestart: "Сначала",
       themeToLight: "Светлая",
       themeToDark: "Тёмная",
-      heroBadge: "Лаборатория ML",
+      heroBadge: "❄ Зимний ML-квест · AI-M6",
       readyPill: function (r, total) { return r + " / " + total + " готово"; },
-      startLead: "Решите ML-головоломку в каждой комнате, чтобы получить кодовое слово. Введите код под комнатой, чтобы открыть следующую дверь.",
-      how1: "Решите ML-задачу внутри комнаты",
+      startLead: "Решите ML-головоломку в каждом зимнем зале, чтобы получить кодовое слово. Введите код ниже, чтобы открыть следующую ледяную дверь.",
+      how1: "Решите ML-задачу внутри зимней комнаты",
       how2: "Получите кодовое слово выхода",
-      how3: "Введите код ниже, чтобы открыть следующую дверь",
+      how3: "Введите код ниже и откройте следующую дверь",
       roomsHeading: "Маршрут комнат",
-      startBtn: "Начать игру",
+      startBtn: "Войти в квест",
       continueBtn: "Продолжить",
-      seeResultBtn: "Итоги игры",
-      noteNone: "Пока ни одна комната не готова. Откройте пример комнаты, чтобы увидеть формат.",
+      seeResultBtn: "Итог",
+      noteNone: "Пока нет готовых комнат. Откройте демо-комнату, чтобы посмотреть пример.",
       noteReady: function (r, total) {
         return r === total
-          ? "Все " + total + " комнаты готовы к прохождению."
-          : "Готово комнат: " + r + " из " + total + ". Незавершённые комнаты пропускаются.";
+          ? "Все " + total + " зимние комнаты готовы к прохождению."
+          : "Готово комнат: " + r + " из " + total + ". Неготовые комнаты пропускаются.";
       },
       tagSolved: "✓ Решено",
       tagCurrent: "● Текущая",
@@ -106,17 +111,19 @@
       ofWord: "из",
       lockLabel: "Кодовое слово двери",
       lockSub: "Решите задачу выше и введите полученный код в это поле.",
-      lockSubReady: "Код получен! Введите его ниже, чтобы открыть следующую дверь.",
+      lockSubReady: "Комната пройдена! Введите показанный код ниже, чтобы открыть дверь.",
       codePlaceholder: "ВВЕДИТЕ КОД",
       openDoorBtn: "Открыть дверь",
       errEmptyCode: "Сначала введите кодовое слово.",
-      errWrongCode: "Этот код не подходит. Проверьте ответ в комнате.",
+      errWrongCode: "Этот код не открывает дверь. Проверьте ответ в комнате.",
       msgDoorNext: "Дверь открыта! Добро пожаловать в следующую комнату.",
-      msgRoomSolved: "Комната решена! Введите показанный код, чтобы открыть дверь.",
-      endBadge: "Все двери открыты",
+      msgRoomSolved: "Комната пройдена! Введите показанный код, чтобы открыть дверь.",
+      doorOpening: "Дверь открывается...",
+      doorEscaped: "Финальные ворота открываются!",
+      endBadge: "✨❄ Побег завершён",
       endTitle: "Вы выбрались!",
       endLead: function (n, skipped) {
-        var s = "Решено комнат: " + n + ".";
+        var s = "Открыто зимних комнат: " + n + ".";
         if (skipped.length) { s += " Ещё в разработке: " + skipped.join(", ") + "."; }
         return s;
       },
@@ -128,52 +135,54 @@
       confirmRestart: function (name) { return "Сбросить прогресс команды \"" + name + "\" и начать заново?"; }
     },
     uz: {
-      docTitle: "ML Escape Room",
+      docTitle: "ML Escape Room · Qishki nashr",
       brand: "ML Escape Room",
-      brandSub: "Interaktiv ML topishmoqlar",
+      brandSub: "Qishki nashr · Interaktiv ML",
       navDemo: "Namuna xona",
       navCheck: "Xonalarni tekshirish",
       navRestart: "Qaytadan",
       themeToLight: "Yorug‘",
       themeToDark: "Qorong‘i",
-      heroBadge: "ML Diagnostika",
+      heroBadge: "❄ Qishki ML Laboratoriya · AI-M6",
       readyPill: function (r, total) { return r + " / " + total + " tayyor"; },
-      startLead: "Har bir xonadagi mashinaviy o‘qitish topishmog‘ini yechib chiqish kodini oling. Keyingi eshikni ochish uchun kodni xona ostiga kiriting.",
-      how1: "Xona ichidagi ML topishmoqni yeching",
+      startLead: "Har bir qishki xonadagi ML topishmog‘ini yechib kod so‘zini oling. Keyingi muzli eshikni ochish uchun kodni xona ostiga kiriting.",
+      how1: "Qishki xona ichidagi ML topishmoqni yeching",
       how2: "Chiqish kod so‘zini oling",
-      how3: "Keyingi xonani ochish uchun kodni kiriting",
+      how3: "Keyingi eshikni ochish uchun kodni kiriting",
       roomsHeading: "Xonalar ketma-ketligi",
       startBtn: "Boshlash",
-      continueBtn: "Davom ettirish",
+      continueBtn: "Davom etish",
       seeResultBtn: "Natijani ko‘rish",
-      noteNone: "Hali tayyor xona yo‘q. Namuna xonani ochib ko‘rishingiz mumkin.",
+      noteNone: "Hozircha tayyor xona yo‘q. Namuna xonani ochib ko‘rishingiz mumkin.",
       noteReady: function (r, total) {
         return r === total
-          ? "Barcha " + total + " ta xona o‘ynashga tayyor."
-          : total + " ta xonadan " + r + " tasi tayyor. Qurilayotgan xonalar o‘tkazib yuboriladi.";
+          ? "Barcha " + total + " ta qishki xona o‘ynashga tayyor."
+          : total + " ta xonadan " + r + " tasi tayyor. Tayyor bo‘lmaganlari o‘tkazib yuboriladi.";
       },
       tagSolved: "✓ Yechildi",
       tagCurrent: "● Joriy",
-      tagLocked: "Qulflangan",
-      tagNoCode: "Qurilmoqda (kod yo‘q)",
-      tagTodo: "Qurilmoqda",
+      tagLocked: "Yopiq",
+      tagNoCode: "Tayyorlanmoqda (kod yo‘q)",
+      tagTodo: "Tayyorlanmoqda",
       authorBy: function (a) { return "Muallif: " + a; },
       roomWord: "Xona",
       ofWord: "/",
-      lockLabel: "Eshik kodi",
+      lockLabel: "Eshik kod so‘zi",
       lockSub: "Yuqoridagi topishmoqni yeching va chiqqan kod so‘zini shu yerga kiriting.",
-      lockSubReady: "Kod tayyor! Keyingi eshikni ochish uchun yuqoridagi kodni kiriting.",
+      lockSubReady: "Xona yechildi! Eshikni ochish uchun yuqoridagi kodni kiriting.",
       codePlaceholder: "KODNI KIRITING",
       openDoorBtn: "Eshikni ochish",
       errEmptyCode: "Avval kod so‘zini kiriting.",
-      errWrongCode: "Bu kod eshikni ochmadi. Xonadagi kodni qayta tekshiring.",
-      msgDoorNext: "Eshik ochildi! Keyingi xonaga xush kelibsiz.",
-      msgRoomSolved: "Xona yechildi! Eshikni ochish uchun yuqoridagi kodni kiriting.",
-      endBadge: "Barcha eshiklar ochildi",
-      endTitle: "Siz chiqdingiz!",
+      errWrongCode: "Bu kod eshikni ochmaydi. Xonani qayta tekshiring.",
+      msgDoorNext: "Eshik ochildi! Keyingi xonaga o‘tildi.",
+      msgRoomSolved: "Xona yechildi! Eshikni ochish uchun ko‘rsatilgan kodni pastga kiriting.",
+      doorOpening: "Eshik ochilmoqda...",
+      doorEscaped: "Yakuniy darvoza ochilmoqda!",
+      endBadge: "✨❄ Qishki kvest yechildi",
+      endTitle: "Siz chiqib ketdingiz!",
       endLead: function (n, skipped) {
-        var s = n + " ta xona muvaffaqiyatli yechildi.";
-        if (skipped.length) { s += " Hali qurilmoqda: " + skipped.join(", ") + "."; }
+        var s = "Siz barcha " + n + " ta qishki xonani ochdingiz.";
+        if (skipped.length) { s += " Hali tayyor emas: " + skipped.join(", ") + "."; }
         return s;
       },
       endRestart: "Qayta o‘ynash",
@@ -181,7 +190,7 @@
       summaryHeading: "ML dars xulosalari",
       factLabel: "Xulosa",
       lessonLabel: "Dars",
-      confirmRestart: function (name) { return "\"" + name + "\" jamoasi natijalarini tozalab qaytadan boshlaysizmi?"; }
+      confirmRestart: function (name) { return "\"" + name + "\" jamoasi natijasini tozalab, boshidan boshlaysizmi?"; }
     }
   };
 
@@ -207,6 +216,127 @@
     return n;
   }
 
+  // ---------- Winter Snowfall, Fireworks & 3D Door ----------
+  function initSnow() {
+    var canvas = $("snow-canvas");
+    if (!canvas || REDUCED_MOTION) { return; }
+    var ctx = canvas.getContext("2d");
+    var flakes = [];
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener("resize", resize);
+    for (var i = 0; i < 65; i++) {
+      flakes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 1.2 + Math.random() * 2.5,
+        vy: 0.45 + Math.random() * 0.9,
+        vx: (Math.random() - 0.5) * 0.45,
+        a: 0.25 + Math.random() * 0.55
+      });
+    }
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      var rgb = theme === "light" ? "56, 139, 224" : "232, 246, 255";
+      for (var j = 0; j < flakes.length; j++) {
+        var f = flakes[j];
+        f.y += f.vy;
+        f.x += f.vx + Math.sin(f.y * 0.015) * 0.25;
+        if (f.y > canvas.height + 6) { f.y = -6; f.x = Math.random() * canvas.width; }
+        if (f.x > canvas.width + 6) { f.x = -6; }
+        if (f.x < -6) { f.x = canvas.width + 6; }
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(" + rgb + ", " + f.a + ")";
+        ctx.fill();
+      }
+      window.requestAnimationFrame(tick);
+    }
+    window.requestAnimationFrame(tick);
+  }
+
+  var fwSparks = [];
+  var fwRunning = false;
+  function stepFw(ctx, canvas) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (var i = fwSparks.length - 1; i >= 0; i--) {
+      var s = fwSparks[i];
+      s.x += s.vx;
+      s.y += s.vy;
+      s.vy += 0.06;
+      s.vx *= 0.985;
+      s.life -= s.decay;
+      if (s.life <= 0) { fwSparks.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, s.life);
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 2.3, 0, Math.PI * 2);
+      ctx.fillStyle = s.color;
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (fwSparks.length > 0) {
+      window.requestAnimationFrame(function () { stepFw(ctx, canvas); });
+    } else {
+      fwRunning = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  function launchFireworks(bursts) {
+    var canvas = $("fw-canvas");
+    if (!canvas || REDUCED_MOTION) { return; }
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    var ctx = canvas.getContext("2d");
+    var colors = ["#ffd166", "#8be0ff", "#6ef3c5", "#ffffff", "#ff9ca8"];
+    var count = bursts || 3;
+    for (var b = 0; b < count; b++) {
+      (function (delay) {
+        window.setTimeout(function () {
+          var cx = canvas.width * (0.22 + Math.random() * 0.56);
+          var cy = canvas.height * (0.18 + Math.random() * 0.34);
+          var col = colors[Math.floor(Math.random() * colors.length)];
+          for (var i = 0; i < 42; i++) {
+            var ang = (Math.PI * 2 * i) / 42 + (Math.random() - 0.5) * 0.15;
+            var spd = 2.2 + Math.random() * 4.4;
+            fwSparks.push({
+              x: cx, y: cy,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              life: 1,
+              decay: 0.014 + Math.random() * 0.012,
+              color: Math.random() > 0.35 ? col : "#ffffff"
+            });
+          }
+          if (!fwRunning) {
+            fwRunning = true;
+            stepFw(ctx, canvas);
+          }
+        }, delay * 210);
+      })(b);
+    }
+  }
+
+  function playDoorTransition(caption, cb) {
+    if (REDUCED_MOTION) { cb(); return; }
+    var ov = $("shell-door");
+    $("shell-door-msg").textContent = caption;
+    ov.hidden = false;
+    ov.classList.remove("opening", "entering");
+    void ov.offsetWidth;
+    ov.classList.add("opening");
+    window.setTimeout(function () { ov.classList.add("entering"); }, 340);
+    window.setTimeout(function () {
+      ov.hidden = true;
+      ov.classList.remove("opening", "entering");
+      cb();
+    }, 900);
+  }
+
+  // ---------- Registry & State ----------
   function kind(slot) {
     var r = registry[slot];
     if (!r) { return "missing"; }
@@ -468,8 +598,11 @@
     var slot = state.current && kind(state.current) === "ready" && state.solved.indexOf(state.current) === -1
       ? state.current : nextUnsolved();
     if (!slot) { state.done = true; save(); renderEnd(); return; }
-    openRoom(slot);
-    $("room-heading").focus();
+    playDoorTransition(I18N[lang].doorOpening, function () {
+      openRoom(slot);
+      window.scrollTo(0, 0);
+      try { $("room-heading").focus({ preventScroll: true }); } catch (err) { $("room-heading").focus(); }
+    });
   }
 
   function onSubmit(e) {
@@ -482,16 +615,21 @@
     if (typed === normalize(r.code)) {
       if (state.solved.indexOf(slot) === -1) { state.solved.push(slot); }
       var nxt = nextUnsolved();
+      launchFireworks(nxt ? 3 : 6);
       if (nxt) {
         save();
-        openRoom(nxt);
-        setMsgKey("msgDoorNext", "good");
-        window.scrollTo(0, 0);
-        try { $("room-heading").focus({ preventScroll: true }); } catch (err) { $("room-heading").focus(); }
+        playDoorTransition(I18N[lang].doorOpening, function () {
+          openRoom(nxt);
+          setMsgKey("msgDoorNext", "good");
+          window.scrollTo(0, 0);
+          try { $("room-heading").focus({ preventScroll: true }); } catch (err) { $("room-heading").focus(); }
+        });
       } else {
         state.done = true;
         save();
-        renderEnd();
+        playDoorTransition(I18N[lang].doorEscaped, function () {
+          renderEnd();
+        });
       }
     } else {
       setMsgKey("errWrongCode", "bad");
@@ -511,6 +649,7 @@
       $("lock").classList.add("glow");
       $("ui-lock-sub").textContent = I18N[lang].lockSubReady;
       setMsgKey("msgRoomSolved", "good");
+      launchFireworks(4);
       $("code-input").focus();
     } else if (e.data.type === "ml-height" && typeof e.data.height === "number") {
       var h = Math.max(460, Math.min(2800, Math.ceil(e.data.height) + 8));
@@ -538,6 +677,7 @@
   }
 
   function init() {
+    initSnow();
     load();
     state.solved = state.solved.filter(function (s) { return kind(s) === "ready"; });
     applyChromeI18n();

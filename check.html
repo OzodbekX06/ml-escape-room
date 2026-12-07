@@ -23,7 +23,9 @@
     top: 0;
     z-index: 20;
     border-bottom: 1px solid var(--border);
-    background: var(--surface);
+    background: var(--nav-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     box-shadow: var(--shadow-sm);
   }
   .bar-inner {
@@ -53,9 +55,15 @@
     gap: 8px;
   }
   main {
+    position: relative;
+    z-index: 2;
     max-width: 1080px;
     margin: 0 auto;
     padding: 22px 18px 36px;
+  }
+  .intro-card, .kpi, .table-card {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
   .intro-card {
     border: 1px solid var(--border);
@@ -152,6 +160,7 @@
 </style>
 </head>
 <body>
+<canvas id="snow-canvas" class="fx-canvas" aria-hidden="true"></canvas>
 <header class="bar">
   <div class="bar-inner">
     <div class="bar-title">
@@ -427,6 +436,40 @@
       }
     }
   });
+
+  function initSnow() {
+    var canvas = document.getElementById("snow-canvas");
+    var rm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!canvas || rm) { return; }
+    var ctx = canvas.getContext("2d");
+    var flakes = [];
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    resize();
+    window.addEventListener("resize", resize);
+    for (var i = 0; i < 45; i++) {
+      flakes.push({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        r: 1.2 + Math.random() * 2.2, vy: 0.4 + Math.random() * 0.85,
+        vx: (Math.random() - 0.5) * 0.4, a: 0.25 + Math.random() * 0.5
+      });
+    }
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      var rgb = theme === "light" ? "56, 139, 224" : "232, 246, 255";
+      for (var j = 0; j < flakes.length; j++) {
+        var f = flakes[j];
+        f.y += f.vy; f.x += f.vx + Math.sin(f.y * 0.015) * 0.25;
+        if (f.y > canvas.height + 6) { f.y = -6; f.x = Math.random() * canvas.width; }
+        if (f.x > canvas.width + 6) { f.x = -6; }
+        if (f.x < -6) { f.x = canvas.width + 6; }
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(" + rgb + ", " + f.a + ")"; ctx.fill();
+      }
+      window.requestAnimationFrame(tick);
+    }
+    window.requestAnimationFrame(tick);
+  }
+  initSnow();
 
   var pending = all.length;
   all.forEach(function (slot) {

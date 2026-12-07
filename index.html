@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ML Escape Room</title>
+<title>ML Escape Room · Winter Edition</title>
 <script>
   (function () {
     try {
@@ -20,20 +20,35 @@
 <link rel="stylesheet" href="shell.css">
 </head>
 <body>
+<canvas id="snow-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+<canvas id="fw-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+<div id="shell-door" class="door-overlay" hidden aria-hidden="true">
+  <div class="door-stage">
+    <div class="door-frame">
+      <div class="door-glow"></div>
+      <div class="door-leaf">
+        <div class="door-panel"></div>
+        <div class="door-panel"></div>
+        <div class="door-knob"></div>
+      </div>
+    </div>
+    <p class="door-caption" id="shell-door-msg"></p>
+  </div>
+</div>
+
 <header class="bar">
   <div class="bar-inner">
     <a class="brand-wrap" href="index.html">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-      </span>
+      <span class="brand-flake" aria-hidden="true">❄</span>
       <span class="brand-text">
         <span class="brand" id="ui-brand">ML Escape Room</span>
-        <span class="brand-sub" id="ui-brand-sub">Interactive ML Puzzles</span>
+        <span class="brand-sub" id="ui-brand-sub">Winter Edition · Interactive ML</span>
       </span>
     </a>
 
     <nav class="bar-links" aria-label="Game tools">
-      <div class="seg-switch" role="group" aria-label="Language">
+      <div class="seg-switch" role="group" aria-label="Language / Язык / Til">
         <button type="button" class="seg-btn" data-lang="en" aria-pressed="true">ENG</button>
         <button type="button" class="seg-btn" data-lang="ru" aria-pressed="false">RU</button>
         <button type="button" class="seg-btn" data-lang="uz" aria-pressed="false">UZB</button>
@@ -52,9 +67,9 @@
 <main id="main" tabindex="-1">
   <!-- Start screen -->
   <section id="screen-start" class="screen" hidden>
-    <div class="hero-card">
+    <div class="hero-card glass-card">
       <div class="hero-eyebrow">
-        <span class="pill pill-accent" id="ui-hero-badge">Diagnostic Vault</span>
+        <span class="winter-badge" id="ui-hero-badge">❄ Winter ML Vault · AI-M6</span>
         <span class="pill pill-info" id="start-ready-pill">0 / 0 ready</span>
       </div>
       <h1 id="team-name" class="team-name"></h1>
@@ -63,15 +78,15 @@
       <div class="how-grid" aria-label="How to play">
         <div class="how-step">
           <span class="how-num">1</span>
-          <span id="ui-how-1">Solve the ML puzzle inside the room</span>
+          <span id="ui-how-1">Solve the ML puzzle inside the winter chamber</span>
         </div>
         <div class="how-step">
           <span class="how-num">2</span>
-          <span id="ui-how-2">Get the exit code word</span>
+          <span id="ui-how-2">Reveal the exit code word</span>
         </div>
         <div class="how-step">
           <span class="how-num">3</span>
-          <span id="ui-how-3">Enter the code below to unlock the next room</span>
+          <span id="ui-how-3">Enter the code below to unlock the frosty door</span>
         </div>
       </div>
     </div>
@@ -105,7 +120,7 @@
       <iframe id="room-frame" class="room-frame" title="Current room"></iframe>
     </div>
 
-    <form id="lock" class="lock" autocomplete="off">
+    <form id="lock" class="lock glass-card" autocomplete="off">
       <div class="lock-head">
         <span class="lock-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
@@ -117,7 +132,7 @@
       </div>
       <div class="lock-row">
         <input id="code-input" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" autocomplete="off" aria-describedby="lock-msg" placeholder="ENTER CODE">
-        <button class="btn btn-primary" id="ui-open-door" type="submit">Open door</button>
+        <button class="btn btn-primary" id="ui-open-door" type="submit">Unlock door</button>
       </div>
       <p id="lock-msg" class="lock-msg" role="status" aria-live="polite"></p>
     </form>
@@ -125,8 +140,8 @@
 
   <!-- Final screen -->
   <section id="screen-end" class="screen" hidden>
-    <div class="end-hero">
-      <span class="pill pill-good" id="ui-end-badge">All Doors Unlocked</span>
+    <div class="end-hero glass-card">
+      <span class="winter-badge" id="ui-end-badge">✨❄ Escape Complete</span>
       <h1 class="escaped" id="ui-end-title">You escaped!</h1>
       <p class="lead" id="end-lead"></p>
       <div class="end-actions">
