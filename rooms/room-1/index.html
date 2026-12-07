@@ -3,21 +3,1080 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Room 1 (under construction)</title>
+<title>The Hidden Blank — Room 1</title>
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
-         font: 16px/1.5 system-ui, "Segoe UI", sans-serif; background: #151a24; color: #e8ebf2; text-align: center; }
-  main { max-width: 32rem; }
-  h1 { font-size: 1.4rem; margin: 0 0 .5rem; }
-  p { margin: .5rem 0; color: #b7bfd0; }
-  code { background: #232b3b; padding: 2px 6px; border-radius: 4px; color: #e8ebf2; }
+  :root {
+    --bg: #0e131d;
+    --bg-grad: radial-gradient(circle at 12% 0%, rgba(56, 139, 253, 0.14), transparent 42%),
+               radial-gradient(circle at 90% 10%, rgba(255, 200, 87, 0.09), transparent 36%);
+    --panel: #161d2b;
+    --panel-2: #1d2638;
+    --panel-3: #242f45;
+    --line: #2e3b56;
+    --line-strong: #425377;
+    --text: #f0f4fc;
+    --muted: #a9b6d0;
+    --accent: #ffc857;
+    --accent-2: #ffb32c;
+    --accent-ink: #1a1304;
+    --good: #6ee7a8;
+    --good-bg: rgba(110, 231, 168, 0.1);
+    --good-line: rgba(110, 231, 168, 0.45);
+    --bad: #ff9898;
+    --bad-bg: rgba(255, 152, 152, 0.1);
+    --bad-line: rgba(255, 152, 152, 0.42);
+    --info: #8ec5ff;
+    --info-bg: rgba(142, 197, 255, 0.1);
+    --radius: 14px;
+    --mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px 18px 24px;
+    font: 15px/1.58 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    background-image: var(--bg-grad);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .shell {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  /* Header & Language Bar */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px 18px;
+    margin-bottom: 16px;
+  }
+  .title-block { min-width: 0; flex: 1 1 320px; }
+  .eyebrow-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    border: 1px solid var(--line-strong);
+    background: var(--panel-2);
+    color: var(--info);
+  }
+  .pill.gold {
+    color: var(--accent);
+    border-color: rgba(255, 200, 87, 0.35);
+    background: rgba(255, 200, 87, 0.08);
+  }
+  h1 {
+    font-size: clamp(1.35rem, 2.5vw, 1.7rem);
+    line-height: 1.2;
+    margin: 0 0 6px;
+    letter-spacing: -0.02em;
+  }
+  h2 {
+    font-size: 1.06rem;
+    line-height: 1.35;
+    margin: 0 0 6px;
+  }
+  p { margin: 6px 0; }
+  .muted { color: var(--muted); }
+  code {
+    font-family: var(--mono);
+    background: #232d42;
+    padding: 2px 6px;
+    border-radius: 5px;
+    color: var(--info);
+    font-size: 0.89em;
+    border: 1px solid rgba(142, 197, 255, 0.16);
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--line-strong);
+    background: var(--panel);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    flex-shrink: 0;
+  }
+  .lang-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .lang-btn:hover:not([aria-pressed="true"]) {
+    background: var(--panel-2);
+    color: var(--text);
+  }
+  .lang-btn[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  /* Progress stepper */
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 14px 0;
+  }
+  .step-ind {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    font-size: 0.83rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .step-ind .num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 0.76rem;
+    font-weight: 800;
+    background: var(--panel-3);
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .step-ind.active {
+    border-color: rgba(255, 200, 87, 0.5);
+    color: var(--text);
+    background: linear-gradient(135deg, rgba(255, 200, 87, 0.1), var(--panel));
+  }
+  .step-ind.active .num {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .step-ind.done {
+    border-color: var(--good-line);
+    color: var(--good);
+    background: linear-gradient(135deg, var(--good-bg), var(--panel));
+  }
+  .step-ind.done .num {
+    background: var(--good);
+    color: #062114;
+  }
+
+  /* Goal banner */
+  .goal {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    border: 1px solid rgba(255, 200, 87, 0.45);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 14px 0;
+    background: linear-gradient(90deg, rgba(255, 200, 87, 0.08), var(--panel) 55%);
+  }
+  .goal-icon {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(255, 200, 87, 0.16);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    margin-top: 1px;
+  }
+
+  /* Diagnostic KPI cards */
+  .diag-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .diag-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 13px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .diag-card.updated {
+    border-color: var(--good-line);
+    background: linear-gradient(180deg, rgba(110, 231, 168, 0.08), var(--panel));
+  }
+  .diag-label {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .diag-value {
+    margin-top: 3px;
+    font-family: var(--mono);
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--info);
+  }
+  .diag-card.updated .diag-value { color: var(--good); }
+
+  /* Step cards */
+  .step-card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin: 16px 0;
+    background: var(--panel);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    transition: border-color 0.2s ease;
+  }
+  .step-card.done { border-color: var(--good-line); }
+  .step-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .step-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--accent);
+  }
+  .step-card.done .step-badge { color: var(--good); }
+
+  /* Table */
+  .wrap {
+    overflow-x: auto;
+    margin-top: 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg);
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 27rem;
+  }
+  th, td {
+    border-bottom: 1px solid var(--line);
+    padding: 9px 11px;
+    text-align: left;
+    font-size: 0.92rem;
+  }
+  tr:last-child td { border-bottom: 0; }
+  th {
+    background: var(--panel-2);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  tbody tr { transition: background 0.14s ease; }
+  tbody tr:hover { background: rgba(142, 197, 255, 0.06); }
+  tbody tr.selected-bad { background: var(--bad-bg); }
+  tbody tr.selected-good { background: var(--good-bg); }
+  .idx-cell {
+    font-family: var(--mono);
+    color: var(--muted);
+    font-size: 0.82rem;
+    width: 36px;
+  }
+  .raw {
+    font-family: var(--mono);
+    background: var(--panel);
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--line-strong);
+    white-space: pre;
+    color: var(--text);
+    display: inline-block;
+  }
+  tbody tr.selected-good .raw {
+    border-color: var(--good-line);
+    color: var(--good);
+  }
+  .pick-btn {
+    font: inherit;
+    font-size: 0.84rem;
+    padding: 6px 12px;
+    min-height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    background: var(--panel-2);
+    color: var(--text);
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s ease;
+  }
+  .pick-btn:hover {
+    border-color: var(--info);
+    background: var(--panel-3);
+  }
+  .pick-btn[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+
+  /* Coercion diff preview */
+  .after-box {
+    display: none;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--good-line);
+    background: var(--good-bg);
+    font-size: 0.91rem;
+  }
+  .after-box.on { display: block; }
+  .diff-flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    font-family: var(--mono);
+    font-size: 0.84rem;
+  }
+  .diff-chip {
+    padding: 4px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+  }
+  .diff-chip.good {
+    border-color: var(--good-line);
+    color: var(--good);
+  }
+
+  /* Radio cards */
+  .options {
+    display: grid;
+    gap: 9px;
+    margin-top: 10px;
+  }
+  .opt {
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+    padding: 11px 13px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg);
+    cursor: pointer;
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .opt:hover {
+    border-color: var(--info);
+    background: rgba(142, 197, 255, 0.05);
+  }
+  .opt.checked {
+    border-color: rgba(255, 200, 87, 0.65);
+    background: rgba(255, 200, 87, 0.07);
+  }
+  .opt input {
+    margin-top: 4px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-top: 14px;
+  }
+  button.primary {
+    font: inherit;
+    padding: 10px 18px;
+    min-height: 42px;
+    border-radius: 9px;
+    border: 0;
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
+    color: var(--accent-ink);
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(255, 200, 87, 0.22);
+    transition: transform 0.1s ease, filter 0.15s ease;
+  }
+  button.primary:hover { filter: brightness(1.06); }
+  button.primary:active { transform: translateY(1px); }
+
+  :focus-visible { outline: 3px solid var(--info); outline-offset: 2px; }
+
+  /* Feedback */
+  .feedback {
+    display: none;
+    margin-top: 12px;
+    padding: 10px 13px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.93rem;
+    border: 1px solid transparent;
+  }
+  .feedback.bad {
+    display: block;
+    color: var(--bad);
+    background: var(--bad-bg);
+    border-color: var(--bad-line);
+  }
+  .feedback.good {
+    display: block;
+    color: var(--good);
+    background: var(--good-bg);
+    border-color: var(--good-line);
+  }
+
+  /* Exit box */
+  #exit-box {
+    display: none;
+    border: 2px solid var(--good);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin: 16px 0;
+    background: linear-gradient(135deg, rgba(110, 231, 168, 0.14), var(--panel));
+    box-shadow: 0 12px 30px rgba(110, 231, 168, 0.12);
+  }
+  #exit-box.on { display: block; }
+  .exit-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    margin: 8px 0;
+  }
+  #exit-code {
+    font-family: var(--mono);
+    font-size: 1.75rem;
+    letter-spacing: 0.16em;
+    font-weight: 800;
+    color: var(--good);
+    background: var(--bg);
+    padding: 6px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--good-line);
+    margin: 0;
+  }
+  .copy-btn {
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
+    padding: 8px 13px;
+    min-height: 38px;
+    border-radius: 8px;
+    border: 1px solid var(--good-line);
+    background: var(--panel-2);
+    color: var(--good);
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: var(--panel-3); }
+
+  .lesson {
+    margin-top: 18px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    font-size: 0.89rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 14px 12px 20px; }
+    .stepper, .diag-grid { grid-template-columns: 1fr; }
+    .step-card { padding: 14px 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>Room 1 is being built</h1>
-  <p>This room is being built by its author. Come back after the pull request is merged.</p>
-  <p>Author: the work lives in <code>rooms/room-1/</code>. Replace this page with your puzzle.</p>
-</main>
+<div class="shell">
+  <header class="topbar">
+    <div class="title-block">
+      <div class="eyebrow-row">
+        <span class="pill gold" id="ui-badge-room">Room 1 · T03</span>
+        <span class="pill" id="ui-badge-lesson">M3C1 · Data Cleaning</span>
+      </div>
+      <h1 id="ui-title">The Hidden Blank</h1>
+      <p class="muted" id="ui-subtitle"></p>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Language / Язык / Til">
+      <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">ENG</button>
+      <button type="button" class="lang-btn" data-lang="ru" aria-pressed="false">RU</button>
+      <button type="button" class="lang-btn" data-lang="uz" aria-pressed="false">UZB</button>
+    </div>
+  </header>
+
+  <div class="stepper" aria-label="Puzzle progress">
+    <div class="step-ind active" id="ind-1"><span class="num">1</span><span id="ui-ind-1"></span></div>
+    <div class="step-ind" id="ind-2"><span class="num">2</span><span id="ui-ind-2"></span></div>
+    <div class="step-ind" id="ind-3"><span class="num">3</span><span id="ui-ind-3"></span></div>
+  </div>
+
+  <div class="goal">
+    <div class="goal-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
+    </div>
+    <div id="ui-goal"></div>
+  </div>
+
+  <div class="diag-grid" aria-live="polite">
+    <div class="diag-card" id="diag-rows">
+      <div class="diag-label" id="ui-diag-rows-lbl"></div>
+      <div class="diag-value" id="stat-rows">8</div>
+    </div>
+    <div class="diag-card" id="diag-dtype">
+      <div class="diag-label"><code>TotalCharges.dtype</code></div>
+      <div class="diag-value" id="stat-dtype">object</div>
+    </div>
+    <div class="diag-card" id="diag-nulls">
+      <div class="diag-label"><code>isnull().sum()</code></div>
+      <div class="diag-value" id="stat-nulls">0</div>
+    </div>
+  </div>
+
+  <section class="step-card" id="step1-card">
+    <div class="step-head">
+      <span class="step-badge" id="step1-badge"></span>
+    </div>
+    <h2 id="ui-step1-q"></h2>
+    <p class="muted" id="ui-step1-hint"></p>
+    <div class="wrap">
+      <table id="data-table">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col" id="ui-th-cust"></th>
+            <th scope="col" id="ui-th-ten"></th>
+            <th scope="col" id="ui-th-mon"></th>
+            <th scope="col" id="ui-th-tot"></th>
+            <th scope="col" id="ui-th-act"></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="step1-feedback" class="feedback" role="status"></p>
+    <div id="after-box" class="after-box" aria-live="polite">
+      <div id="ui-after-text"></div>
+      <div class="diff-flow">
+        <span class="diff-chip">CUST-104: '   ' (object)</span>
+        <span aria-hidden="true">→</span>
+        <span class="diff-chip">pd.to_numeric(..., errors="coerce")</span>
+        <span aria-hidden="true">→</span>
+        <span class="diff-chip good">NaN (float64)</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="step-card" id="step2-card">
+    <div class="step-head">
+      <span class="step-badge" id="step2-badge"></span>
+    </div>
+    <h2 id="ui-step2-q"></h2>
+    <div class="options" role="radiogroup" id="options-group">
+      <label class="opt" data-opt="zero">
+        <input type="radio" name="outcome" value="zero">
+        <span id="ui-opt-zero"></span>
+      </label>
+      <label class="opt" data-opt="drop">
+        <input type="radio" name="outcome" value="drop">
+        <span id="ui-opt-drop"></span>
+      </label>
+      <label class="opt" data-opt="nan">
+        <input type="radio" name="outcome" value="nan">
+        <span id="ui-opt-nan"></span>
+      </label>
+      <label class="opt" data-opt="unchanged">
+        <input type="radio" name="outcome" value="unchanged">
+        <span id="ui-opt-unchanged"></span>
+      </label>
+    </div>
+    <div class="actions">
+      <button id="check" class="primary" type="button"></button>
+    </div>
+    <p id="step2-feedback" class="feedback" role="status"></p>
+  </section>
+
+  <div id="exit-box">
+    <p><strong id="ui-exit-title"></strong></p>
+    <div class="exit-row">
+      <p id="exit-code"></p>
+      <button type="button" class="copy-btn" id="copy-code"></button>
+    </div>
+    <p class="muted" id="ui-exit-sub"></p>
+  </div>
+
+  <p class="lesson" id="ui-lesson"></p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var SLOT = "room-1";
+  var CODE = "COERCE8";
+
+  var records = [
+    { id: "CUST-101", tenure: 5,  monthly: "29.70", total: "'148.50'", bad: false },
+    { id: "CUST-102", tenure: 12, monthly: "54.20", total: "'650.40'", bad: false },
+    { id: "CUST-103", tenure: 3,  monthly: "41.00", total: "'123.00'", bad: false },
+    { id: "CUST-104", tenure: 0,  monthly: "48.50", total: "'   '",    bad: true  },
+    { id: "CUST-105", tenure: 8,  monthly: "62.10", total: "'496.80'", bad: false },
+    { id: "CUST-106", tenure: 19, monthly: "71.40", total: "'1356.60'", bad: false },
+    { id: "CUST-107", tenure: 1,  monthly: "25.00", total: "'25.00'",  bad: false },
+    { id: "CUST-108", tenure: 14, monthly: "39.90", total: "'558.60'", bad: false }
+  ];
+
+  var I18N = {
+    en: {
+      docTitle: "The Hidden Blank — Room 1",
+      badgeRoom: "Room 1 · T03",
+      badgeLesson: "M3C1 · Data Cleaning",
+      title: "The Hidden Blank",
+      subtitle: "A billing table with 8 invented customer records was loaded into pandas. <code>TotalCharges</code> looks numeric, yet its type is <code>object</code> (text) and <code>df[\"TotalCharges\"].isnull().sum()</code> reports <strong>0</strong> missing values.",
+      ind1: "Find bad row",
+      ind2: "Coercion result",
+      ind3: "Unlock door",
+      goal: "<strong>Goal:</strong> Find the row whose <code>TotalCharges</code> string breaks numeric conversion, then identify what happens to that row when you run <code>pd.to_numeric(df[\"TotalCharges\"], errors=\"coerce\")</code>.",
+      diagRowsLbl: "Rows in table",
+      rowsBefore: "8 rows",
+      rowsAfter: "8 (kept)",
+      dtypeBefore: "object (text)",
+      dtypeAfter: "float64",
+      nullsBefore: "0 missing",
+      nullsAfter: "1 (was 0)",
+      step1BadgeTodo: "Step 1 of 2 · Inspect raw strings",
+      step1BadgeDone: "Step 1 of 2 · Found",
+      step1Q: "Which row breaks direct conversion to a number?",
+      step1Hint: "Click <strong>Inspect row</strong> on the record that fails to parse as a float.",
+      thCust: "Customer",
+      thTen: "tenure (mo)",
+      thMon: "MonthlyCharges",
+      thTot: "TotalCharges (raw repr)",
+      thAct: "Action",
+      tableAria: "Invented customer billing records",
+      inspectBtn: "Inspect row",
+      inspectedBtn: "Selected",
+      afterText: "<strong>Spot check after <code>pd.to_numeric(..., errors=\"coerce\")</code>:</strong> Row <code>CUST-104</code> holds spaces only (<code>'   '</code>), so it cannot parse as a number. Column <code>dtype</code> changed to <code>float64</code>, missing count went from <code>0</code> to <code>1</code>, and all <code>8</code> rows stayed.",
+      step2BadgeTodo: "Step 2 of 2 · Interpret coercion",
+      step2BadgeDone: "Step 2 of 2 · Solved",
+      step2Q: "After running <code>pd.to_numeric(df[\"TotalCharges\"], errors=\"coerce\")</code>, what does that row become?",
+      optZero: "It becomes <code>0.0</code> automatically, because the customer has 0 tenure.",
+      optDrop: "The bad row is deleted from the DataFrame, leaving 7 rows.",
+      optNan: "It becomes a missing value (<code>NaN</code>), so missing values increase from 0 to 1 while all 8 rows are kept.",
+      optUnchanged: "Nothing changes, because <code>isnull().sum()</code> was already 0 before conversion.",
+      checkBtn: "Check answer",
+      exitTitle: "Room solved! The door code is:",
+      copyBtn: "Copy code",
+      copiedBtn: "Copied!",
+      exitSub: "Type this code under the room in the main game to open the next door.",
+      lesson: "Lesson link: M3C1 (and M1–M5 Revision Lab 1, S03–S04) — types and blanks. A numeric-looking text column can hide whitespace-only strings that <code>isnull()</code> misses; <code>pd.to_numeric(..., errors=\"coerce\")</code> turns unparseable blanks into missing values (<code>NaN</code>), not zero, and keeps the row count unchanged.",
+      msgStep1Good: function (id) { return "Correct! " + id + " holds spaces ('   '), which pandas reads as non-null text until conversion."; },
+      msgStep1Bad: function (id, tot) { return id + " has " + tot + ", which parses cleanly as a number. Look at the raw quotes for a value made only of spaces."; },
+      msgNeedStep1Selected: function (id) { return "First fix Step 1: your selected row (" + id + ") is a valid number. Find the row with spaces only."; },
+      msgNeedStep1None: "First complete Step 1: click 'Inspect row' on the record that breaks numeric conversion.",
+      msgNeedChoice: "Choose one of the four outcomes above before checking.",
+      msgZero: "Not 0.0. A blank space means the charge is missing, not a payment of zero. Filling blanks with 0 distorts the data.",
+      msgDrop: "Rows are not deleted by errors='coerce'. Check the row count: all 8 rows stay in the DataFrame.",
+      msgUnchanged: "Before conversion, pandas treated '   ' as text so isnull().sum() was 0. Coercion turns that unparseable text into NaN.",
+      msgSolved: "Solved! Space-only text becomes NaN (missing count 0 -> 1) while all 8 rows remain."
+    },
+    ru: {
+      docTitle: "Скрытый пробел — Комната 1",
+      badgeRoom: "Комната 1 · T03",
+      badgeLesson: "M3C1 · Очистка данных",
+      title: "Скрытый пробел",
+      subtitle: "В pandas загружена таблица из 8 вымышленных клиентов. Столбец <code>TotalCharges</code> выглядит как числовой, но его тип — <code>object</code> (текст), а <code>df[\"TotalCharges\"].isnull().sum()</code> показывает <strong>0</strong> пропусков.",
+      ind1: "Найти строку",
+      ind2: "Итог преобразования",
+      ind3: "Открыть замок",
+      goal: "<strong>Цель:</strong> Найдите строку, в которой значение <code>TotalCharges</code> мешает преобразованию в число, и определите, во что превратится эта строка после <code>pd.to_numeric(df[\"TotalCharges\"], errors=\"coerce\")</code>.",
+      diagRowsLbl: "Строк в таблице",
+      rowsBefore: "8 строк",
+      rowsAfter: "8 (сохранены)",
+      dtypeBefore: "object (текст)",
+      dtypeAfter: "float64",
+      nullsBefore: "0 пропусков",
+      nullsAfter: "1 (было 0)",
+      step1BadgeTodo: "Шаг 1 из 2 · Проверьте исходные строки",
+      step1BadgeDone: "Шаг 1 из 2 · Найдено",
+      step1Q: "Какая строка ломает прямое преобразование в число?",
+      step1Hint: "Нажмите <strong>Проверить строку</strong> на записи, которую нельзя преобразовать в число.",
+      thCust: "Клиент",
+      thTen: "tenure (мес.)",
+      thMon: "MonthlyCharges",
+      thTot: "TotalCharges (как текст)",
+      thAct: "Действие",
+      tableAria: "Вымышленные записи клиентов",
+      inspectBtn: "Проверить строку",
+      inspectedBtn: "Выбрано",
+      afterText: "<strong>Проверка после <code>pd.to_numeric(..., errors=\"coerce\")</code>:</strong> В строке <code>CUST-104</code> только пробелы (<code>'   '</code>), поэтому она не читается как число. Тип столбца стал <code>float64</code>, число пропусков выросло с <code>0</code> до <code>1</code>, и все <code>8</code> строк остались.",
+      step2BadgeTodo: "Шаг 2 из 2 · Итог преобразования",
+      step2BadgeDone: "Шаг 2 из 2 · Решено",
+      step2Q: "После выполнения <code>pd.to_numeric(df[\"TotalCharges\"], errors=\"coerce\")</code> во что превратится эта строка?",
+      optZero: "Она автоматически станет <code>0.0</code>, потому что срок обслуживания (tenure) равен 0.",
+      optDrop: "Ошибочная строка будет удалена из таблицы, останется 7 строк.",
+      optNan: "Она станет пропуском (<code>NaN</code>): число пропусков вырастет с 0 до 1, а все 8 строк сохранятся.",
+      optUnchanged: "Ничего не изменится, так как <code>isnull().sum()</code> уже был равен 0 до преобразования.",
+      checkBtn: "Проверить ответ",
+      exitTitle: "Комната решена! Код от двери:",
+      copyBtn: "Копировать код",
+      copiedBtn: "Скопировано!",
+      exitSub: "Введите этот код в замок под комнатой, чтобы открыть следующую дверь.",
+      lesson: "Lesson link: M3C1 (и M1–M5 Revision Lab 1, S03–S04) — типы и пробелы. Текстовый столбец с числами может скрывать строки из одних пробелов, которые <code>isnull()</code> не видит; <code>pd.to_numeric(..., errors=\"coerce\")</code> превращает их в пропуски (<code>NaN</code>), а не в ноль, и сохраняет число строк.",
+      msgStep1Good: function (id) { return "Верно! В " + id + " записаны только пробелы ('   '), которые pandas считает непустым текстом до преобразования."; },
+      msgStep1Bad: function (id, tot) { return "У " + id + " значение " + tot + " — оно спокойно преобразуется в число. Посмотрите на кавычки в поисках строки из одних пробелов."; },
+      msgNeedStep1Selected: function (id) { return "Сначала исправьте шаг 1: выбранная строка (" + id + ") — корректное число. Найдите строку с пробелами."; },
+      msgNeedStep1None: "Сначала выполните шаг 1: нажмите «Проверить строку» на записи с пробелами.",
+      msgNeedChoice: "Выберите один из четырёх вариантов ответа перед проверкой.",
+      msgZero: "Не 0.0. Пробел означает неизвестное значение, а не платёж 0. Заполнение пробелов нулём искажает данные.",
+      msgDrop: "Параметр errors='coerce' не удаляет строки. Все 8 строк остаются в DataFrame.",
+      msgUnchanged: "До преобразования pandas видел '   ' как текст и выдавал isnull().sum() == 0. Преобразование превратит этот текст в NaN.",
+      msgSolved: "Решено! Строка из пробелов становится NaN (пропусков 0 → 1), а все 8 строк сохраняются."
+    },
+    uz: {
+      docTitle: "Yashirin bo‘sh joy — 1-xona",
+      badgeRoom: "1-xona · T03",
+      badgeLesson: "M3C1 · Ma’lumotlarni tozalash",
+      title: "Yashirin bo‘sh joy",
+      subtitle: "Pandas’ga 8 ta o‘ylab topilgan mijoz yozuvi yuklandi. <code>TotalCharges</code> ustuni songa o‘xshaydi, lekin uning turi <code>object</code> (matn) va <code>df[\"TotalCharges\"].isnull().sum()</code> bo‘sh qiymatlar sonini <strong>0</strong> deb ko‘rsatmoqda.",
+      ind1: "Xato qatorni topish",
+      ind2: "O‘zgartirish natijasi",
+      ind3: "Qulfni ochish",
+      goal: "<strong>Maqsad:</strong> <code>TotalCharges</code> satri songa o‘tkazishni buzadigan qatorni toping, so‘ng <code>pd.to_numeric(df[\"TotalCharges\"], errors=\"coerce\")</code> ishga tushirilganda u qator nimaga aylanishini aniqlang.",
+      diagRowsLbl: "Jadvaldagi qatorlar",
+      rowsBefore: "8 ta qator",
+      rowsAfter: "8 ta (saqlandi)",
+      dtypeBefore: "object (matn)",
+      dtypeAfter: "float64",
+      nullsBefore: "0 ta bo‘sh",
+      nullsAfter: "1 (avval 0 edi)",
+      step1BadgeTodo: "1-qadam · Xom matnlarni tekshiring",
+      step1BadgeDone: "1-qadam · Topildi",
+      step1Q: "Qaysi qator to‘g‘ridan-to‘g‘ri songa o‘tkazishni buzadi?",
+      step1Hint: "Songa aylanmaydigan yozuv qarshisidagi <strong>Qatorni tekshirish</strong> tugmasini bosing.",
+      thCust: "Mijoz",
+      thTen: "tenure (oy)",
+      thMon: "MonthlyCharges",
+      thTot: "TotalCharges (xom matn)",
+      thAct: "Amal",
+      tableAria: "O‘ylab topilgan mijoz yozuvlari",
+      inspectBtn: "Qatorni tekshirish",
+      inspectedBtn: "Tanlandi",
+      afterText: "<strong><code>pd.to_numeric(..., errors=\"coerce\")</code> dan keyingi tekshiruv:</strong> <code>CUST-104</code> qatorida faqat bo‘sh joylar (<code>'   '</code>) bor, shuning uchun u songa o‘tmaydi. Ustun turi <code>float64</code> bo‘ldi, bo‘sh qiymatlar soni <code>0</code> dan <code>1</code> ga oshdi va barcha <code>8</code> ta qator saqlanib qoldi.",
+      step2BadgeTodo: "2-qadam · Natijani talqin qiling",
+      step2BadgeDone: "2-qadam · Yechilgan",
+      step2Q: "<code>pd.to_numeric(df[\"TotalCharges\"], errors=\"coerce\")</code> ishga tushirilgach, o‘sha qator nimaga aylanadi?",
+      optZero: "U avtomatik <code>0.0</code> ga aylanadi, chunki mijozning muddati (tenure) 0 ga teng.",
+      optDrop: "Xato qator DataFrame’dan o‘chirib tashlanadi va 7 ta qator qoladi.",
+      optNan: "U yetishmayotgan qiymat (<code>NaN</code>) ga aylanadi: bo‘sh qiymatlar soni 0 dan 1 ga oshadi, 8 ta qator esa saqlanadi.",
+      optUnchanged: "Hech narsa o‘zgarmaydi, chunki o‘tkazishdan oldin ham <code>isnull().sum()</code> 0 edi.",
+      checkBtn: "Javobni tekshirish",
+      exitTitle: "Xona yechildi! Eshik kodi:",
+      copyBtn: "Kodni nusxalash",
+      copiedBtn: "Nusxalandi!",
+      exitSub: "Keyingi eshikni ochish uchun ushbu kodni asosiy o‘yindagi xona ostiga kiriting.",
+      lesson: "Lesson link: M3C1 (va M1–M5 Revision Lab 1, S03–S04) — turlar va bo‘shliqlar. Songa o‘xshash matn ustuni <code>isnull()</code> ko‘rmaydigan faqat bo‘sh joyli satrlarni yashirishi mumkin; <code>pd.to_numeric(..., errors=\"coerce\")</code> ularni nolga emas, <code>NaN</code> ga aylantiradi va qatorlar sonini o‘zgartirmaydi.",
+      msgStep1Good: function (id) { return "To‘g‘ri! " + id + " faqat bo‘sh joylardan ('   ') iborat, pandas esa o‘tkazguncha uni matn deb o‘qiydi."; },
+      msgStep1Bad: function (id, tot) { return id + " dagi " + tot + " qiymati to‘g‘ri songa aylanadi. Qo‘shtirnoqlar ichida faqat bo‘sh joylardan iborat qatorni qidiring."; },
+      msgNeedStep1Selected: function (id) { return "Avval 1-qadamni to‘g‘rilang: siz tanlagan qator (" + id + ") oddiy son. Faqat bo‘sh joyli qatorni toping."; },
+      msgNeedStep1None: "Avval 1-qadamni bajaring: songa o‘tmaydigan qator qarshisidagi «Qatorni tekshirish» tugmasini bosing.",
+      msgNeedChoice: "Tekshirishdan oldin yuqoridagi to‘rtta javobdan birini tanlang.",
+      msgZero: "0.0 emas. Bo‘sh joy to‘lov nol degani emas, qiymat noma’lum ekanini bildiradi. Uni 0 bilan to‘ldirish ma’lumotni buzadi.",
+      msgDrop: "errors='coerce' qatorlarni o‘chirmaydi. Qatorlar soniga qarang: barcha 8 ta qator jadvalda qoladi.",
+      msgUnchanged: "O‘tkazishdan oldin pandas '   ' ni matn deb ko‘rib isnull().sum() ni 0 bergan edi. Coerce esa uni NaN ga aylantiradi.",
+      msgSolved: "Yechildi! Bo‘sh joyli matn NaN ga aylanadi (bo‘shlar 0 → 1), barcha 8 ta qator esa saqlanib qoladi."
+    }
+  };
+
+  var state = {
+    lang: "en",
+    selectedId: null,
+    step1Solved: false,
+    step2Solved: false,
+    lastStep1Status: null, // null | "good" | "bad"
+    lastStep2Status: null  // null | "need1" | "needChoice" | "zero" | "drop" | "unchanged" | "solved"
+  };
+
+  try {
+    var savedLang = window.localStorage.getItem("room-1:lang");
+    if (savedLang && I18N[savedLang]) { state.lang = savedLang; }
+  } catch (e) { /* ignore storage errors */ }
+
+  var tbody = document.getElementById("rows");
+  var step1Feedback = document.getElementById("step1-feedback");
+  var step2Feedback = document.getElementById("step2-feedback");
+  var step1Card = document.getElementById("step1-card");
+  var step2Card = document.getElementById("step2-card");
+  var afterBox = document.getElementById("after-box");
+  var rowControls = [];
+
+  function setMsg(el, text, cls) {
+    el.textContent = text || "";
+    el.className = "feedback" + (cls ? " " + cls : "");
+  }
+
+  function renderTable() {
+    tbody.textContent = "";
+    rowControls = [];
+    records.forEach(function (rec, idx) {
+      var tr = document.createElement("tr");
+
+      var tdIdx = document.createElement("td");
+      tdIdx.className = "idx-cell";
+      tdIdx.textContent = String(idx);
+      tr.appendChild(tdIdx);
+
+      var tdId = document.createElement("td");
+      tdId.textContent = rec.id;
+      tr.appendChild(tdId);
+
+      var tdTen = document.createElement("td");
+      tdTen.textContent = String(rec.tenure);
+      tr.appendChild(tdTen);
+
+      var tdMon = document.createElement("td");
+      tdMon.textContent = rec.monthly;
+      tr.appendChild(tdMon);
+
+      var tdTot = document.createElement("td");
+      var span = document.createElement("span");
+      span.className = "raw";
+      span.textContent = rec.total;
+      tdTot.appendChild(span);
+      tr.appendChild(tdTot);
+
+      var tdAct = document.createElement("td");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pick-btn";
+      btn.setAttribute("aria-pressed", "false");
+      btn.addEventListener("click", function () { selectRow(rec); });
+      tdAct.appendChild(btn);
+      tr.appendChild(tdAct);
+
+      tbody.appendChild(tr);
+      rowControls.push({ rec: rec, tr: tr, btn: btn });
+    });
+  }
+
+  function applyLanguage() {
+    var L = I18N[state.lang];
+    document.documentElement.lang = state.lang;
+    document.title = L.docTitle;
+
+    var langBtns = document.querySelectorAll(".lang-btn");
+    for (var i = 0; i < langBtns.length; i++) {
+      langBtns[i].setAttribute("aria-pressed", langBtns[i].getAttribute("data-lang") === state.lang ? "true" : "false");
+    }
+
+    document.getElementById("ui-badge-room").textContent = L.badgeRoom;
+    document.getElementById("ui-badge-lesson").textContent = L.badgeLesson;
+    document.getElementById("ui-title").textContent = L.title;
+    document.getElementById("ui-subtitle").innerHTML = L.subtitle;
+    document.getElementById("ui-ind-1").textContent = L.ind1;
+    document.getElementById("ui-ind-2").textContent = L.ind2;
+    document.getElementById("ui-ind-3").textContent = L.ind3;
+    document.getElementById("ui-goal").innerHTML = L.goal;
+    document.getElementById("ui-diag-rows-lbl").textContent = L.diagRowsLbl;
+    document.getElementById("ui-step1-q").textContent = L.step1Q;
+    document.getElementById("ui-step1-hint").innerHTML = L.step1Hint;
+    document.getElementById("ui-th-cust").textContent = L.thCust;
+    document.getElementById("ui-th-ten").textContent = L.thTen;
+    document.getElementById("ui-th-mon").textContent = L.thMon;
+    document.getElementById("ui-th-tot").textContent = L.thTot;
+    document.getElementById("ui-th-act").textContent = L.thAct;
+    document.getElementById("data-table").setAttribute("aria-label", L.tableAria);
+    document.getElementById("ui-after-text").innerHTML = L.afterText;
+    document.getElementById("ui-step2-q").innerHTML = L.step2Q;
+    document.getElementById("ui-opt-zero").innerHTML = L.optZero;
+    document.getElementById("ui-opt-drop").innerHTML = L.optDrop;
+    document.getElementById("ui-opt-nan").innerHTML = L.optNan;
+    document.getElementById("ui-opt-unchanged").innerHTML = L.optUnchanged;
+    document.getElementById("check").textContent = L.checkBtn;
+    document.getElementById("ui-exit-title").textContent = L.exitTitle;
+    document.getElementById("copy-code").textContent = L.copyBtn;
+    document.getElementById("ui-exit-sub").textContent = L.exitSub;
+    document.getElementById("ui-lesson").innerHTML = L.lesson;
+
+    syncUIState();
+  }
+
+  function syncUIState() {
+    var L = I18N[state.lang];
+
+    rowControls.forEach(function (item) {
+      var isThis = item.rec.id === state.selectedId;
+      item.btn.setAttribute("aria-pressed", isThis ? "true" : "false");
+      item.btn.textContent = isThis ? L.inspectedBtn : L.inspectBtn;
+      item.tr.className = isThis ? (item.rec.bad ? "selected-good" : "selected-bad") : "";
+    });
+
+    document.getElementById("stat-rows").textContent = state.step1Solved ? L.rowsAfter : L.rowsBefore;
+    document.getElementById("stat-dtype").textContent = state.step1Solved ? L.dtypeAfter : L.dtypeBefore;
+    document.getElementById("stat-nulls").textContent = state.step1Solved ? L.nullsAfter : L.nullsBefore;
+    document.getElementById("diag-rows").className = "diag-card" + (state.step1Solved ? " updated" : "");
+    document.getElementById("diag-dtype").className = "diag-card" + (state.step1Solved ? " updated" : "");
+    document.getElementById("diag-nulls").className = "diag-card" + (state.step1Solved ? " updated" : "");
+
+    step1Card.className = "step-card" + (state.step1Solved ? " done" : "");
+    step2Card.className = "step-card" + (state.step2Solved ? " done" : "");
+    document.getElementById("step1-badge").textContent = state.step1Solved ? L.step1BadgeDone : L.step1BadgeTodo;
+    document.getElementById("step2-badge").textContent = state.step2Solved ? L.step2BadgeDone : L.step2BadgeTodo;
+    afterBox.className = "after-box" + (state.step1Solved ? " on" : "");
+
+    document.getElementById("ind-1").className = "step-ind " + (state.step1Solved ? "done" : "active");
+    document.getElementById("ind-2").className = "step-ind " + (state.step2Solved ? "done" : (state.step1Solved ? "active" : ""));
+    document.getElementById("ind-3").className = "step-ind " + (state.step2Solved ? "done" : "");
+
+    if (state.lastStep1Status === "good") {
+      setMsg(step1Feedback, L.msgStep1Good(state.selectedId), "good");
+    } else if (state.lastStep1Status === "bad") {
+      var badRec = records.filter(function (r) { return r.id === state.selectedId; })[0];
+      setMsg(step1Feedback, badRec ? L.msgStep1Bad(badRec.id, badRec.total) : "", "bad");
+    } else {
+      setMsg(step1Feedback, "", "");
+    }
+
+    if (state.lastStep2Status === "need1") {
+      setMsg(step2Feedback, state.selectedId ? L.msgNeedStep1Selected(state.selectedId) : L.msgNeedStep1None, "bad");
+    } else if (state.lastStep2Status === "needChoice") {
+      setMsg(step2Feedback, L.msgNeedChoice, "bad");
+    } else if (state.lastStep2Status === "zero") {
+      setMsg(step2Feedback, L.msgZero, "bad");
+    } else if (state.lastStep2Status === "drop") {
+      setMsg(step2Feedback, L.msgDrop, "bad");
+    } else if (state.lastStep2Status === "unchanged") {
+      setMsg(step2Feedback, L.msgUnchanged, "bad");
+    } else if (state.lastStep2Status === "solved") {
+      setMsg(step2Feedback, L.msgSolved, "good");
+    } else {
+      setMsg(step2Feedback, "", "");
+    }
+  }
+
+  function selectRow(rec) {
+    state.selectedId = rec.id;
+    state.step1Solved = !!rec.bad;
+    state.lastStep1Status = rec.bad ? "good" : "bad";
+    if (!rec.bad && state.lastStep2Status === "need1") {
+      state.lastStep2Status = "need1";
+    }
+    syncUIState();
+  }
+
+  function getChoice() {
+    var checked = document.querySelector('input[name="outcome"]:checked');
+    return checked ? checked.value : "";
+  }
+
+  function checkAnswer() {
+    if (!state.step1Solved) {
+      state.lastStep2Status = "need1";
+      syncUIState();
+      return;
+    }
+
+    var choice = getChoice();
+    if (!choice) {
+      state.lastStep2Status = "needChoice";
+      syncUIState();
+      return;
+    }
+
+    if (choice === "zero" || choice === "drop" || choice === "unchanged") {
+      state.lastStep2Status = choice;
+      syncUIState();
+      return;
+    }
+
+    state.step2Solved = true;
+    state.lastStep2Status = "solved";
+    syncUIState();
+    document.getElementById("exit-code").textContent = CODE;
+    document.getElementById("exit-box").className = "on";
+    try {
+      parent.postMessage({ type: "room-solved", slot: SLOT, code: CODE }, "*");
+    } catch (e) { /* standalone mode */ }
+  }
+
+  document.addEventListener("click", function (e) {
+    var langBtn = e.target.closest ? e.target.closest("[data-lang]") : null;
+    if (langBtn) {
+      var next = langBtn.getAttribute("data-lang");
+      if (I18N[next] && next !== state.lang) {
+        state.lang = next;
+        try { window.localStorage.setItem("room-1:lang", next); } catch (err) { /* ignore */ }
+        applyLanguage();
+      }
+    }
+  });
+
+  document.getElementById("options-group").addEventListener("change", function () {
+    var opts = document.querySelectorAll(".opt");
+    var val = getChoice();
+    for (var i = 0; i < opts.length; i++) {
+      opts[i].classList.toggle("checked", opts[i].getAttribute("data-opt") === val);
+    }
+  });
+
+  document.getElementById("copy-code").addEventListener("click", function () {
+    var btn = document.getElementById("copy-code");
+    var L = I18N[state.lang];
+    function done() {
+      btn.textContent = L.copiedBtn;
+      setTimeout(function () { btn.textContent = L.copyBtn; }, 1800);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(CODE).then(done, done);
+    } else {
+      done();
+    }
+  });
+
+  document.getElementById("check").addEventListener("click", checkAnswer);
+
+  renderTable();
+  applyLanguage();
+})();
+</script>
 </body>
 </html>
