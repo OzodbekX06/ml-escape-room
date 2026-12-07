@@ -461,7 +461,7 @@
     {
       id: "REC-202",
       field: "TotalCharges",
-      val: "$4,850",
+      val: "$4,848",
       answer: "keep",
       unit: { en: "USD", ru: "USD", uz: "USD" },
       flag: { en: "IQR upper bound", ru: "Верхний порог IQR", uz: "IQR yuqori chegarasi" },
@@ -471,9 +471,9 @@
         uz: "4 yillik biznes-tarif (48 oy × $101/oy); hisob-faktura va to‘lov cheki mos keladi."
       },
       hint: {
-        en: "REC-202 ($4,850) looks high compared with typical consumer bills, yet 48 × $101 matches the verified invoice — keep this valid outlier.",
-        ru: "REC-202 ($4,850) выделяется на фоне обычных счетов, но 48 × $101 подтверждено счётом — это необычное, но верное значение, его нужно оставить.",
-        uz: "REC-202 ($4,850) oddiy hisoblarga nisbatan katta, ammo 48 × $101 hisob-faktura bilan tasdiqlangan — bu g‘ayrioddiy, lekin to‘g‘ri qiymat, uni saqlash kerak."
+        en: "REC-202 ($4,848) looks high compared with typical consumer bills, yet 48 × $101 = $4,848 matches the verified invoice — keep this valid outlier.",
+        ru: "REC-202 ($4,848) выделяется на фоне обычных счетов, но 48 × $101 = $4,848 подтверждено счётом — это необычное, но верное значение, его нужно оставить.",
+        uz: "REC-202 ($4,848) oddiy hisoblarga nisbatan katta, ammo 48 × $101 = $4,848 hisob-faktura bilan tasdiqlangan — bu g‘ayrioddiy, lekin to‘g‘ri qiymat, uni saqlash kerak."
       }
     },
     {
@@ -696,7 +696,7 @@
         btn.setAttribute("aria-pressed", state.picks[rec.id] === choiceKey ? "true" : "false");
         btn.addEventListener("click", function () {
           state.picks[rec.id] = choiceKey;
-          if (state.checkedOnce && !state.solved) {
+          if (state.checkedOnce) {
             state.checkedOnce = false;
             state.lastStatus = null;
           }
@@ -762,6 +762,8 @@
     var missing = records.filter(function (r) { return !state.picks[r.id]; }).map(function (r) { return r.id; });
     if (missing.length > 0) {
       state.checkedOnce = false;
+      state.solved = false;
+      document.getElementById("exit-box").className = "";
       state.lastStatus = { type: "missing", ids: missing };
       renderAll();
       return;
@@ -770,6 +772,8 @@
     state.checkedOnce = true;
     var firstWrong = records.filter(function (r) { return state.picks[r.id] !== r.answer; })[0];
     if (firstWrong) {
+      state.solved = false;
+      document.getElementById("exit-box").className = "";
       state.lastStatus = { type: "wrong", recId: firstWrong.id };
       renderAll();
       return;
@@ -804,10 +808,22 @@
       btn.textContent = L.copiedBtn;
       setTimeout(function () { btn.textContent = L.copyBtn; }, 1800);
     }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(CODE).then(done, done);
-    } else {
+    function fallbackCopy() {
+      var ta = document.createElement("textarea");
+      ta.value = CODE;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) { /* ignore */ }
+      document.body.removeChild(ta);
       done();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(CODE).then(done, fallbackCopy);
+    } else {
+      fallbackCopy();
     }
   });
 
