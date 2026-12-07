@@ -3,21 +3,817 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Room 2 (under construction)</title>
+<title>The Flagged Queue — Room 2</title>
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
-         font: 16px/1.5 system-ui, "Segoe UI", sans-serif; background: #151a24; color: #e8ebf2; text-align: center; }
-  main { max-width: 32rem; }
-  h1 { font-size: 1.4rem; margin: 0 0 .5rem; }
-  p { margin: .5rem 0; color: #b7bfd0; }
-  code { background: #232b3b; padding: 2px 6px; border-radius: 4px; color: #e8ebf2; }
+  :root {
+    --bg: #0e131d;
+    --bg-grad: radial-gradient(circle at 12% 0%, rgba(56, 139, 253, 0.14), transparent 42%),
+               radial-gradient(circle at 90% 10%, rgba(255, 200, 87, 0.09), transparent 36%);
+    --panel: #161d2b;
+    --panel-2: #1d2638;
+    --panel-3: #242f45;
+    --line: #2e3b56;
+    --line-strong: #425377;
+    --text: #f0f4fc;
+    --muted: #a9b6d0;
+    --accent: #ffc857;
+    --accent-2: #ffb32c;
+    --accent-ink: #1a1304;
+    --good: #6ee7a8;
+    --good-bg: rgba(110, 231, 168, 0.1);
+    --good-line: rgba(110, 231, 168, 0.45);
+    --bad: #ff9898;
+    --bad-bg: rgba(255, 152, 152, 0.1);
+    --bad-line: rgba(255, 152, 152, 0.42);
+    --info: #8ec5ff;
+    --radius: 14px;
+    --mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px 18px 24px;
+    font: 15px/1.58 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    background-image: var(--bg-grad);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .shell { max-width: 920px; margin: 0 auto; }
+
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px 18px;
+    margin-bottom: 16px;
+  }
+  .title-block { min-width: 0; flex: 1 1 320px; }
+  .eyebrow-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    border: 1px solid var(--line-strong);
+    background: var(--panel-2);
+    color: var(--info);
+  }
+  .pill.gold {
+    color: var(--accent);
+    border-color: rgba(255, 200, 87, 0.35);
+    background: rgba(255, 200, 87, 0.08);
+  }
+  h1 {
+    font-size: clamp(1.35rem, 2.5vw, 1.7rem);
+    line-height: 1.2;
+    margin: 0 0 6px;
+    letter-spacing: -0.02em;
+  }
+  p { margin: 6px 0; }
+  .muted { color: var(--muted); }
+  code {
+    font-family: var(--mono);
+    background: #232d42;
+    padding: 2px 6px;
+    border-radius: 5px;
+    color: var(--info);
+    font-size: 0.89em;
+    border: 1px solid rgba(142, 197, 255, 0.16);
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--line-strong);
+    background: var(--panel);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    flex-shrink: 0;
+  }
+  .lang-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .lang-btn:hover:not([aria-pressed="true"]) {
+    background: var(--panel-2);
+    color: var(--text);
+  }
+  .lang-btn[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .goal {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    border: 1px solid rgba(255, 200, 87, 0.45);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 14px 0;
+    background: linear-gradient(90deg, rgba(255, 200, 87, 0.08), var(--panel) 55%);
+  }
+  .goal-icon {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(255, 200, 87, 0.16);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    margin-top: 1px;
+  }
+
+  .status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px 18px;
+    padding: 10px 14px;
+    margin: 14px 0;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    font-size: 0.9rem;
+  }
+  .status-bar strong { color: var(--info); font-family: var(--mono); }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .leg-chip {
+    font-size: 0.78rem;
+    padding: 3px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    color: var(--muted);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .rec-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--panel);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+  .rec-card.state-good {
+    border-color: var(--good-line);
+    background: linear-gradient(180deg, rgba(110, 231, 168, 0.08), var(--panel));
+  }
+  .rec-card.state-bad {
+    border-color: var(--bad-line);
+    background: linear-gradient(180deg, rgba(255, 152, 152, 0.08), var(--panel));
+  }
+  .rec-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .rec-id {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .rec-flag {
+    font-size: 0.74rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--panel-2);
+    color: var(--info);
+    font-weight: 700;
+  }
+  .rec-metric {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 10px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 0.9rem;
+  }
+  .rec-metric .val { font-weight: 800; color: var(--text); }
+  .rec-metric .unit { font-size: 0.8rem; color: var(--muted); }
+  .rec-ctx {
+    font-size: 0.89rem;
+    color: var(--muted);
+    margin: 0;
+  }
+  .btn-group {
+    display: grid;
+    gap: 6px;
+  }
+  .choice-btn {
+    text-align: left;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    background: var(--panel-2);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .choice-btn:hover {
+    border-color: var(--info);
+    background: var(--panel-3);
+  }
+  .choice-btn[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-top: 14px;
+  }
+  button.primary {
+    font: inherit;
+    padding: 10px 18px;
+    min-height: 42px;
+    border-radius: 9px;
+    border: 0;
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
+    color: var(--accent-ink);
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(255, 200, 87, 0.22);
+    transition: transform 0.1s ease, filter 0.15s ease;
+  }
+  button.primary:hover { filter: brightness(1.06); }
+  button.primary:active { transform: translateY(1px); }
+
+  :focus-visible { outline: 3px solid var(--info); outline-offset: 2px; }
+
+  .feedback {
+    display: none;
+    margin-top: 12px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.93rem;
+    border: 1px solid transparent;
+  }
+  .feedback.bad {
+    display: block;
+    color: var(--bad);
+    background: var(--bad-bg);
+    border-color: var(--bad-line);
+  }
+  .feedback.good {
+    display: block;
+    color: var(--good);
+    background: var(--good-bg);
+    border-color: var(--good-line);
+  }
+
+  #exit-box {
+    display: none;
+    border: 2px solid var(--good);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin: 16px 0;
+    background: linear-gradient(135deg, rgba(110, 231, 168, 0.14), var(--panel));
+    box-shadow: 0 12px 30px rgba(110, 231, 168, 0.12);
+  }
+  #exit-box.on { display: block; }
+  .exit-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    margin: 8px 0;
+  }
+  #exit-code {
+    font-family: var(--mono);
+    font-size: 1.75rem;
+    letter-spacing: 0.16em;
+    font-weight: 800;
+    color: var(--good);
+    background: var(--bg);
+    padding: 6px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--good-line);
+    margin: 0;
+  }
+  .copy-btn {
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
+    padding: 8px 13px;
+    min-height: 38px;
+    border-radius: 8px;
+    border: 1px solid var(--good-line);
+    background: var(--panel-2);
+    color: var(--good);
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: var(--panel-3); }
+
+  .lesson {
+    margin-top: 18px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    font-size: 0.89rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 720px) {
+    .cards { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    body { padding: 14px 12px 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>Room 2 is being built</h1>
-  <p>This room is being built by its author. Come back after the pull request is merged.</p>
-  <p>Author: the work lives in <code>rooms/room-2/</code>. Replace this page with your puzzle.</p>
-</main>
+<div class="shell">
+  <header class="topbar">
+    <div class="title-block">
+      <div class="eyebrow-row">
+        <span class="pill gold" id="ui-badge-room">Room 2 · T12</span>
+        <span class="pill" id="ui-badge-lesson">M3C2, M5C5 · Anomaly Review</span>
+      </div>
+      <h1 id="ui-title">The Flagged Queue</h1>
+      <p class="muted" id="ui-subtitle"></p>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Language / Язык / Til">
+      <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">ENG</button>
+      <button type="button" class="lang-btn" data-lang="ru" aria-pressed="false">RU</button>
+      <button type="button" class="lang-btn" data-lang="uz" aria-pressed="false">UZB</button>
+    </div>
+  </header>
+
+  <div class="goal">
+    <div class="goal-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18.1A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+    </div>
+    <div id="ui-goal"></div>
+  </div>
+
+  <div class="status-bar" aria-live="polite">
+    <span id="ui-progress"></span>
+    <div class="legend" id="ui-legend"></div>
+  </div>
+
+  <div class="cards" id="cards"></div>
+
+  <div class="actions">
+    <button id="check" class="primary" type="button"></button>
+  </div>
+  <p id="feedback" class="feedback" role="status"></p>
+
+  <div id="exit-box">
+    <p><strong id="ui-exit-title"></strong></p>
+    <div class="exit-row">
+      <p id="exit-code"></p>
+      <button type="button" class="copy-btn" id="copy-code"></button>
+    </div>
+    <p class="muted" id="ui-exit-sub"></p>
+  </div>
+
+  <p class="lesson" id="ui-lesson"></p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var SLOT = "room-2";
+  var CODE = "REVIEW6";
+
+  var records = [
+    {
+      id: "REC-201",
+      field: "tenure",
+      val: "-3",
+      answer: "fix",
+      unit: { en: "months", ru: "месяцев", uz: "oy" },
+      flag: { en: "Rule check", ru: "Проверка правил", uz: "Qoida tekshiruvi" },
+      ctx: {
+        en: "Customer signup duration was saved as -3 months after a manual CSV edit.",
+        ru: "Длительность обслуживания записана как -3 месяца после ручной правки CSV.",
+        uz: "Qo‘lda CSV tahrirlangandan keyin mijoz muddati -3 oy deb saqlanib qolgan."
+      },
+      hint: {
+        en: "REC-201 has tenure = -3 months. Months of subscription cannot be negative — that is an impossible entry error, so fix it.",
+        ru: "В REC-201 tenure = -3 месяца. Срок подписки не может быть отрицательным — это невозможная ошибка ввода, её нужно исправить.",
+        uz: "REC-201 da tenure = -3 oy. Obuna muddati manfiy bo‘lishi mumkin emas — bu imkonsiz kiritish xatosi, uni tuzatish kerak."
+      }
+    },
+    {
+      id: "REC-202",
+      field: "TotalCharges",
+      val: "$4,850",
+      answer: "keep",
+      unit: { en: "USD", ru: "USD", uz: "USD" },
+      flag: { en: "IQR upper bound", ru: "Верхний порог IQR", uz: "IQR yuqori chegarasi" },
+      ctx: {
+        en: "4-year business fiber plan (48 mo × $101/mo); invoice and bank receipt match.",
+        ru: "4-летний бизнес-тариф (48 мес. × $101/мес.); счёт и оплата полностью совпадают.",
+        uz: "4 yillik biznes-tarif (48 oy × $101/oy); hisob-faktura va to‘lov cheki mos keladi."
+      },
+      hint: {
+        en: "REC-202 ($4,850) looks high compared with typical consumer bills, yet 48 × $101 matches the verified invoice — keep this valid outlier.",
+        ru: "REC-202 ($4,850) выделяется на фоне обычных счетов, но 48 × $101 подтверждено счётом — это необычное, но верное значение, его нужно оставить.",
+        uz: "REC-202 ($4,850) oddiy hisoblarga nisbatan katta, ammo 48 × $101 hisob-faktura bilan tasdiqlangan — bu g‘ayrioddiy, lekin to‘g‘ri qiymat, uni saqlash kerak."
+      }
+    },
+    {
+      id: "REC-203",
+      field: "Purchase",
+      val: "$1,950 @ 03:14",
+      answer: "check",
+      unit: { en: "USD", ru: "USD", uz: "USD" },
+      flag: { en: "Isolation Forest (-0.18)", ru: "Isolation Forest (-0.18)", uz: "Isolation Forest (-0.18)" },
+      ctx: {
+        en: "Normally spends $25–$80 locally; this midnight electronics order came from a new device.",
+        ru: "Обычно тратит $25–$80; ночной заказ электроники пришёл с нового устройства.",
+        uz: "Odatda $25–$80 sarflaydi; yarim tungi elektronika buyurtmasi yangi qurilmadan kelgan."
+      },
+      hint: {
+        en: "REC-203 was flagged by Isolation Forest. An unusual purchase can still be legitimate, and a model score is a prompt to check with the source/cardholder — not automatic proof of fraud or impossibility.",
+        ru: "REC-203 отмечен Isolation Forest. Необычная покупка может оказаться законной; оценка модели — это повод проверить у источника/клиента, а не приговор.",
+        uz: "REC-203 Isolation Forest tomonidan belgilangan. G‘ayrioddiy xarid ham qonuniy bo‘lishi mumkin; model bali hukm emas, manba/mijoz bilan tekshirish signalidir."
+      }
+    },
+    {
+      id: "REC-204",
+      field: "Age",
+      val: "214",
+      answer: "fix",
+      unit: { en: "years", ru: "лет", uz: "yosh" },
+      flag: { en: "Range check", ru: "Проверка диапазона", uz: "Diapazon tekshiruvi" },
+      ctx: {
+        en: "Subscriber birth-year typo produced an age of 214 years.",
+        ru: "Опечатка в годе рождения дала возраст клиента 214 лет.",
+        uz: "Tug‘ilgan yilidagi matbaa xatosi mijoz yoshini 214 yosh qilib ko‘rsatmoqda."
+      },
+      hint: {
+        en: "REC-204 reports age = 214 years. A human subscriber cannot be 214 years old — that is an impossible entry error to fix.",
+        ru: "В REC-204 указан возраст 214 лет. Клиенту не может быть 214 лет — это невозможная ошибка ввода, её нужно исправить.",
+        uz: "REC-204 da yosh 214 deb yozilgan. Inson 214 yoshda bo‘lishi mumkin emas — bu tuzatilishi shart bo‘lgan imkonsiz xato."
+      }
+    },
+    {
+      id: "REC-205",
+      field: "MonthlyCalls",
+      val: "410",
+      answer: "keep",
+      unit: { en: "calls", ru: "звонков", uz: "qo‘ng‘iroq" },
+      flag: { en: "IQR upper bound", ru: "Верхний порог IQR", uz: "IQR yuqori chegarasi" },
+      ctx: {
+        en: "Verified B2B dispatch office line; call-detail logs match the billing summary.",
+        ru: "Подтверждённая линия диспетчерской службы B2B; детализация звонков совпадает со счётом.",
+        uz: "Tasdiqlangan B2B dispetcherlik liniyasi; qo‘ng‘iroqlar jurnali hisob-kitobga mos."
+      },
+      hint: {
+        en: "REC-205 has 410 monthly calls, flagged by IQR because most users make fewer calls. Since it is a verified B2B dispatch line matching logs, keep it.",
+        ru: "В REC-205 410 звонков в месяц — выше порога IQR, но это подтверждённая диспетчерская линия B2B. Данные корректны, их нужно оставить.",
+        uz: "REC-205 da oyiga 410 ta qo‘ng‘iroq bor — ko‘pchilikdan ko‘p, lekin tasdiqlangan B2B dispetcher liniyasi va jurnali mos. Uni saqlang."
+      }
+    },
+    {
+      id: "REC-206",
+      field: "DataUsage",
+      val: "920",
+      answer: "check",
+      unit: { en: "GB or MB?", ru: "ГБ или МБ?", uz: "GB yoki MB?" },
+      flag: { en: "Unit mismatch flag", ru: "Флаг единиц измерения", uz: "O‘lchov birligi belgisi" },
+      ctx: {
+        en: "Shows 920 on a 10 GB plan right after a regional export switched between MB and GB.",
+        ru: "Показывает 920 на тарифе 10 ГБ сразу после смены единиц (МБ/ГБ) при выгрузке.",
+        uz: "Mintaqaviy eksport MB va GB orasida almashgandan keyin 10 GB tarifda 920 ko‘rinmoqda."
+      },
+      hint: {
+        en: "REC-206 (920 with unclear GB/MB unit) might be 920 MB (~0.9 GB) or real overage. Check the unit and source before changing or deleting.",
+        ru: "REC-206 (920 при неясных единицах ГБ/МБ) может быть 920 МБ (~0.9 ГБ) или перерасходом. Сначала уточните у источника, прежде чем править.",
+        uz: "REC-206 (920 — GB yoki MB noaniq) aslida 920 MB (~0.9 GB) yoki haqiqiy ortiqcha sarf bo‘lishi mumkin. O‘zgartirishdan oldin manbadan tekshiring."
+      }
+    }
+  ];
+
+  var I18N = {
+    en: {
+      docTitle: "The Flagged Queue — Room 2",
+      badgeRoom: "Room 2 · T12",
+      badgeLesson: "M3C2, M5C5 · Anomaly Review",
+      title: "The Flagged Queue",
+      subtitle: "Rules, IQR bounds, and an Isolation Forest model flagged 6 invented records for review. An outlier flag is a signal to inspect the field, unit, and context — not an automatic delete button.",
+      goal: "<strong>Goal:</strong> Classify every flagged record as <strong>Fix: impossible value</strong>, <strong>Keep: unusual but possible</strong>, or <strong>Check with the source</strong>.",
+      progress: function (n, total) { return "Classified: <strong>" + n + " / " + total + "</strong>"; },
+      legend: ["Fix = impossible entry error", "Keep = verified unusual row", "Check = verify unit or source"],
+      btns: {
+        fix: "Fix: impossible value",
+        keep: "Keep: unusual but possible",
+        check: "Check with the source"
+      },
+      checkBtn: "Check classifications",
+      exitTitle: "Room solved! The door code is:",
+      copyBtn: "Copy code",
+      copiedBtn: "Copied!",
+      exitSub: "Type this code under the room in the main game to open the exit.",
+      lesson: "Lesson link: M3C2, M5C5 — anomaly or entry error. A flag or anomaly score is a prompt for review, not a verdict: an unusual purchase can still be legitimate, while an impossible field value such as negative tenure is an entry error.",
+      msgMissing: function (ids) { return "Classify all 6 records first. Still waiting on: " + ids.join(", ") + "."; },
+      msgSolved: "Solved! You separated impossible entry errors, valid unusual rows, and cases to check with the source."
+    },
+    ru: {
+      docTitle: "Очередь проверки — Комната 2",
+      badgeRoom: "Комната 2 · T12",
+      badgeLesson: "M3C2, M5C5 · Аномалии",
+      title: "Очередь проверки",
+      subtitle: "Правила, границы IQR и Isolation Forest пометили 6 вымышленных записей для проверки. Флаг выброса — это сигнал изучить поле, единицы измерения и контекст, а не команда «удалить».",
+      goal: "<strong>Цель:</strong> Распределите все 6 записей: <strong>Исправить: невозможное значение</strong>, <strong>Оставить: необычно, но возможно</strong> или <strong>Проверить у источника</strong>.",
+      progress: function (n, total) { return "Размечено: <strong>" + n + " / " + total + "</strong>"; },
+      legend: ["Исправить = невозможная ошибка", "Оставить = редкое, но верное", "Проверить = уточнить у источника"],
+      btns: {
+        fix: "Исправить: невозможное значение",
+        keep: "Оставить: необычно, но возможно",
+        check: "Проверить у источника"
+      },
+      checkBtn: "Проверить классификацию",
+      exitTitle: "Комната решена! Код от двери:",
+      copyBtn: "Копировать код",
+      copiedBtn: "Скопировано!",
+      exitSub: "Введите этот код в замок под комнатой, чтобы открыть выход.",
+      lesson: "Lesson link: M3C2, M5C5 — аномалия или ошибка ввода. Флаг или оценка аномальности — это повод для проверки, а не приговор: необычная покупка может быть законной, а невозможное значение (например, отрицательный стаж) — ошибка ввода.",
+      msgMissing: function (ids) { return "Сначала выберите действие для всех 6 записей. Остались: " + ids.join(", ") + "."; },
+      msgSolved: "Решено! Вы точно отделили ошибки ввода, допустимые редкие случаи и записи, требующие проверки источника."
+    },
+    uz: {
+      docTitle: "Tekshiruv navbati — 2-xona",
+      badgeRoom: "2-xona · T12",
+      badgeLesson: "M3C2, M5C5 · Anomaliyalar",
+      title: "Tekshiruv navbati",
+      subtitle: "Qoidalar, IQR chegaralari va Isolation Forest modeli 6 ta o‘ylab topilgan yozuvni tekshiruvga belgiladi. Belgilanish — maydon, o‘lchov birligi va kontekstni ko‘rish signali, avtomatik o‘chirish hukmi emas.",
+      goal: "<strong>Maqsad:</strong> Har bir belgilangan yozuvni uch toifadan biriga ajrating: <strong>Tuzatish: imkonsiz qiymat</strong>, <strong>Saqlash: g‘ayrioddiy, lekin mumkin</strong> yoki <strong>Manbadan tekshirish</strong>.",
+      progress: function (n, total) { return "Belgilandi: <strong>" + n + " / " + total + "</strong>"; },
+      legend: ["Tuzatish = imkonsiz xato", "Saqlash = tasdiqlangan noyob holat", "Tekshirish = birlik/manbani aniqlash"],
+      btns: {
+        fix: "Tuzatish: imkonsiz qiymat",
+        keep: "Saqlash: g‘ayrioddiy, lekin mumkin",
+        check: "Manbadan tekshirish"
+      },
+      checkBtn: "Javoblarni tekshirish",
+      exitTitle: "Xona yechildi! Chiqish kodi:",
+      copyBtn: "Kodni nusxalash",
+      copiedBtn: "Nusxalandi!",
+      exitSub: "O‘yinni yakunlash uchun ushbu kodni asosiy o‘yindagi xona ostiga kiriting.",
+      lesson: "Lesson link: M3C2, M5C5 — anomaliya yoki kiritish xatosi. Belgi yoki anomaliya bali hukm emas, tekshirish uchun signaldir: g‘ayrioddiy xarid ham qonuniy bo‘lishi mumkin, manfiy muddat kabi imkonsiz qiymat esa kiritish xatosidir.",
+      msgMissing: function (ids) { return "Avval barcha 6 ta yozuvni belgilang. Qolganlari: " + ids.join(", ") + "."; },
+      msgSolved: "Yechildi! Imkonsiz xatolar, haqiqiy noyob holatlar va manbadan tekshiriladigan yozuvlarni to‘g‘ri ajratdingiz."
+    }
+  };
+
+  var state = {
+    lang: "en",
+    picks: {},
+    checkedOnce: false,
+    solved: false,
+    lastStatus: null // null | { type: "missing", ids: [] } | { type: "wrong", recId: "..." } | { type: "solved" }
+  };
+
+  try {
+    var saved = window.localStorage.getItem("room-2:lang");
+    if (saved && I18N[saved]) { state.lang = saved; }
+  } catch (e) { /* ignore */ }
+
+  var cardsEl = document.getElementById("cards");
+  var feedbackEl = document.getElementById("feedback");
+
+  function setMsg(text, cls) {
+    feedbackEl.textContent = text || "";
+    feedbackEl.className = "feedback" + (cls ? " " + cls : "");
+  }
+
+  function renderCards() {
+    var L = I18N[state.lang];
+    cardsEl.textContent = "";
+
+    records.forEach(function (rec) {
+      var card = document.createElement("article");
+      card.className = "rec-card";
+      if (state.checkedOnce && state.picks[rec.id]) {
+        card.className += state.picks[rec.id] === rec.answer ? " state-good" : " state-bad";
+      }
+
+      var top = document.createElement("div");
+      top.className = "rec-top";
+      var idEl = document.createElement("span");
+      idEl.className = "rec-id";
+      idEl.textContent = rec.id;
+      var flagEl = document.createElement("span");
+      flagEl.className = "rec-flag";
+      flagEl.textContent = rec.flag[state.lang];
+      top.appendChild(idEl);
+      top.appendChild(flagEl);
+      card.appendChild(top);
+
+      var metric = document.createElement("div");
+      metric.className = "rec-metric";
+      var valEl = document.createElement("span");
+      valEl.className = "val";
+      valEl.textContent = rec.field + " = " + rec.val;
+      var unitEl = document.createElement("span");
+      unitEl.className = "unit";
+      unitEl.textContent = "(" + rec.unit[state.lang] + ")";
+      metric.appendChild(valEl);
+      metric.appendChild(unitEl);
+      card.appendChild(metric);
+
+      var ctx = document.createElement("p");
+      ctx.className = "rec-ctx";
+      ctx.textContent = rec.ctx[state.lang];
+      card.appendChild(ctx);
+
+      var grp = document.createElement("div");
+      grp.className = "btn-group";
+      grp.setAttribute("role", "group");
+      grp.setAttribute("aria-label", rec.id);
+
+      ["fix", "keep", "check"].forEach(function (choiceKey) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.textContent = L.btns[choiceKey];
+        btn.setAttribute("aria-pressed", state.picks[rec.id] === choiceKey ? "true" : "false");
+        btn.addEventListener("click", function () {
+          state.picks[rec.id] = choiceKey;
+          if (state.checkedOnce && !state.solved) {
+            state.checkedOnce = false;
+            state.lastStatus = null;
+          }
+          renderAll();
+        });
+        grp.appendChild(btn);
+      });
+
+      card.appendChild(grp);
+      cardsEl.appendChild(card);
+    });
+  }
+
+  function renderAll() {
+    var L = I18N[state.lang];
+    document.documentElement.lang = state.lang;
+    document.title = L.docTitle;
+
+    var langBtns = document.querySelectorAll(".lang-btn");
+    for (var i = 0; i < langBtns.length; i++) {
+      langBtns[i].setAttribute("aria-pressed", langBtns[i].getAttribute("data-lang") === state.lang ? "true" : "false");
+    }
+
+    document.getElementById("ui-badge-room").textContent = L.badgeRoom;
+    document.getElementById("ui-badge-lesson").textContent = L.badgeLesson;
+    document.getElementById("ui-title").textContent = L.title;
+    document.getElementById("ui-subtitle").textContent = L.subtitle;
+    document.getElementById("ui-goal").innerHTML = L.goal;
+
+    var pickedCount = records.filter(function (r) { return !!state.picks[r.id]; }).length;
+    document.getElementById("ui-progress").innerHTML = L.progress(pickedCount, records.length);
+
+    var legendEl = document.getElementById("ui-legend");
+    legendEl.textContent = "";
+    L.legend.forEach(function (item) {
+      var s = document.createElement("span");
+      s.className = "leg-chip";
+      s.textContent = item;
+      legendEl.appendChild(s);
+    });
+
+    document.getElementById("check").textContent = L.checkBtn;
+    document.getElementById("ui-exit-title").textContent = L.exitTitle;
+    document.getElementById("copy-code").textContent = L.copyBtn;
+    document.getElementById("ui-exit-sub").textContent = L.exitSub;
+    document.getElementById("ui-lesson").textContent = L.lesson;
+
+    renderCards();
+
+    if (!state.lastStatus) {
+      setMsg("", "");
+    } else if (state.lastStatus.type === "missing") {
+      setMsg(L.msgMissing(state.lastStatus.ids), "bad");
+    } else if (state.lastStatus.type === "wrong") {
+      var badRec = records.filter(function (r) { return r.id === state.lastStatus.recId; })[0];
+      setMsg(badRec ? badRec.hint[state.lang] : "", "bad");
+    } else if (state.lastStatus.type === "solved") {
+      setMsg(L.msgSolved, "good");
+    }
+  }
+
+  function checkAnswers() {
+    var missing = records.filter(function (r) { return !state.picks[r.id]; }).map(function (r) { return r.id; });
+    if (missing.length > 0) {
+      state.checkedOnce = false;
+      state.lastStatus = { type: "missing", ids: missing };
+      renderAll();
+      return;
+    }
+
+    state.checkedOnce = true;
+    var firstWrong = records.filter(function (r) { return state.picks[r.id] !== r.answer; })[0];
+    if (firstWrong) {
+      state.lastStatus = { type: "wrong", recId: firstWrong.id };
+      renderAll();
+      return;
+    }
+
+    state.solved = true;
+    state.lastStatus = { type: "solved" };
+    renderAll();
+    document.getElementById("exit-code").textContent = CODE;
+    document.getElementById("exit-box").className = "on";
+    try {
+      parent.postMessage({ type: "room-solved", slot: SLOT, code: CODE }, "*");
+    } catch (e) { /* standalone mode */ }
+  }
+
+  document.addEventListener("click", function (e) {
+    var langBtn = e.target.closest ? e.target.closest("[data-lang]") : null;
+    if (langBtn) {
+      var next = langBtn.getAttribute("data-lang");
+      if (I18N[next] && next !== state.lang) {
+        state.lang = next;
+        try { window.localStorage.setItem("room-2:lang", next); } catch (err) { /* ignore */ }
+        renderAll();
+      }
+    }
+  });
+
+  document.getElementById("copy-code").addEventListener("click", function () {
+    var btn = document.getElementById("copy-code");
+    var L = I18N[state.lang];
+    function done() {
+      btn.textContent = L.copiedBtn;
+      setTimeout(function () { btn.textContent = L.copyBtn; }, 1800);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(CODE).then(done, done);
+    } else {
+      done();
+    }
+  });
+
+  document.getElementById("check").addEventListener("click", checkAnswers);
+  renderAll();
+})();
+</script>
 </body>
 </html>
