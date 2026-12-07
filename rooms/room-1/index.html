@@ -1,47 +1,102 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Hidden Blank — Room 1</title>
+<script>
+  (function () {
+    try {
+      if (window.self !== window.top) { document.documentElement.classList.add("in-frame"); }
+      var t = window.localStorage.getItem("ml-escape:theme");
+      if (t === "light" || t === "dark") {
+        document.documentElement.setAttribute("data-theme", t);
+      } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    } catch (e) {}
+  })();
+</script>
 <style>
-  :root {
-    --bg: #0e131d;
-    --bg-grad: radial-gradient(circle at 12% 0%, rgba(56, 139, 253, 0.14), transparent 42%),
-               radial-gradient(circle at 90% 10%, rgba(255, 200, 87, 0.09), transparent 36%);
-    --panel: #161d2b;
-    --panel-2: #1d2638;
-    --panel-3: #242f45;
-    --line: #2e3b56;
-    --line-strong: #425377;
-    --text: #f0f4fc;
-    --muted: #a9b6d0;
-    --accent: #ffc857;
-    --accent-2: #ffb32c;
-    --accent-ink: #1a1304;
-    --good: #6ee7a8;
-    --good-bg: rgba(110, 231, 168, 0.1);
-    --good-line: rgba(110, 231, 168, 0.45);
-    --bad: #ff9898;
-    --bad-bg: rgba(255, 152, 152, 0.1);
-    --bad-line: rgba(255, 152, 152, 0.42);
-    --info: #8ec5ff;
-    --info-bg: rgba(142, 197, 255, 0.1);
+  :root,
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0b101b;
+    --bg-grad: radial-gradient(circle at 12% 0%, rgba(59, 130, 246, 0.12), transparent 44%),
+               radial-gradient(circle at 90% 10%, rgba(247, 185, 62, 0.08), transparent 36%);
+    --panel: #131a29;
+    --panel-2: #1a2336;
+    --panel-3: #222d44;
+    --inset: #090d16;
+    --line: #2a3752;
+    --line-strong: #41547a;
+    --text: #f1f5fc;
+    --muted: #a6b4cf;
+    --accent: #f7b93e;
+    --accent-2: #e5a01d;
+    --accent-ink: #1a1202;
+    --accent-text: #f7b93e;
+    --accent-bg: rgba(247, 185, 62, 0.1);
+    --accent-line: rgba(247, 185, 62, 0.42);
+    --good: #5ce09e;
+    --good-ink: #052214;
+    --good-bg: rgba(92, 224, 158, 0.11);
+    --good-line: rgba(92, 224, 158, 0.44);
+    --bad: #ff949e;
+    --bad-bg: rgba(255, 148, 158, 0.11);
+    --bad-line: rgba(255, 148, 158, 0.44);
+    --info: #85c1ff;
+    --info-bg: rgba(133, 193, 255, 0.1);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.28);
     --radius: 14px;
     --mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, monospace;
+  }
+  [data-theme="light"] {
+    color-scheme: light;
+    --bg: #f4f6fb;
+    --bg-grad: radial-gradient(circle at 12% 0%, rgba(29, 78, 216, 0.05), transparent 44%),
+               radial-gradient(circle at 90% 10%, rgba(217, 119, 6, 0.06), transparent 36%);
+    --panel: #ffffff;
+    --panel-2: #eef2f8;
+    --panel-3: #e2e8f3;
+    --inset: #f8fafd;
+    --line: #d0d8e6;
+    --line-strong: #9fb0cb;
+    --text: #111827;
+    --muted: #475569;
+    --accent: #f59e0b;
+    --accent-2: #d97706;
+    --accent-ink: #1a1202;
+    --accent-text: #92400e;
+    --accent-bg: rgba(245, 158, 11, 0.12);
+    --accent-line: rgba(180, 83, 9, 0.4);
+    --good: #15803d;
+    --good-ink: #ffffff;
+    --good-bg: rgba(21, 128, 61, 0.09);
+    --good-line: rgba(21, 128, 61, 0.38);
+    --bad: #be123c;
+    --bad-bg: rgba(190, 18, 60, 0.08);
+    --bad-line: rgba(190, 18, 60, 0.36);
+    --info: #1d4ed8;
+    --info-bg: rgba(29, 78, 216, 0.08);
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 10px 24px rgba(15, 23, 42, 0.08);
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     padding: 20px 18px 24px;
     font: 15px/1.58 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
+    background-color: var(--bg);
     background-image: var(--bg-grad);
     color: var(--text);
-    min-height: 100vh;
+  }
+  .in-frame body {
+    background-image: none;
   }
   .shell {
-    max-width: 900px;
+    max-width: 960px;
     margin: 0 auto;
   }
 
@@ -77,9 +132,9 @@
     color: var(--info);
   }
   .pill.gold {
-    color: var(--accent);
-    border-color: rgba(255, 200, 87, 0.35);
-    background: rgba(255, 200, 87, 0.08);
+    color: var(--accent-text);
+    border-color: var(--accent-line);
+    background: var(--accent-bg);
   }
   h1 {
     font-size: clamp(1.35rem, 2.5vw, 1.7rem);
@@ -96,13 +151,40 @@
   .muted { color: var(--muted); }
   code {
     font-family: var(--mono);
-    background: #232d42;
+    background: var(--panel-2);
     padding: 2px 6px;
     border-radius: 5px;
     color: var(--info);
     font-size: 0.89em;
-    border: 1px solid rgba(142, 197, 255, 0.16);
+    border: 1px solid var(--line);
   }
+
+  .room-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .in-frame .room-controls {
+    display: none;
+  }
+  .theme-mini {
+    border: 1px solid var(--line-strong);
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    min-height: 36px;
+    padding: 6px 11px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .theme-mini:hover { background: var(--panel-2); }
 
   .lang-switch {
     display: inline-flex;
@@ -169,9 +251,9 @@
     flex-shrink: 0;
   }
   .step-ind.active {
-    border-color: rgba(255, 200, 87, 0.5);
+    border-color: var(--accent-line);
     color: var(--text);
-    background: linear-gradient(135deg, rgba(255, 200, 87, 0.1), var(--panel));
+    background: linear-gradient(135deg, var(--accent-bg), var(--panel));
   }
   .step-ind.active .num {
     background: var(--accent);
@@ -184,7 +266,7 @@
   }
   .step-ind.done .num {
     background: var(--good);
-    color: #062114;
+    color: var(--good-ink);
   }
 
   /* Goal banner */
@@ -192,20 +274,20 @@
     display: flex;
     gap: 12px;
     align-items: flex-start;
-    border: 1px solid rgba(255, 200, 87, 0.45);
+    border: 1px solid var(--accent-line);
     border-left: 4px solid var(--accent);
     border-radius: 12px;
     padding: 12px 14px;
     margin: 14px 0;
-    background: linear-gradient(90deg, rgba(255, 200, 87, 0.08), var(--panel) 55%);
+    background: linear-gradient(90deg, var(--accent-bg), var(--panel) 55%);
   }
   .goal-icon {
     flex-shrink: 0;
     width: 28px;
     height: 28px;
     border-radius: 8px;
-    background: rgba(255, 200, 87, 0.16);
-    color: var(--accent);
+    background: var(--accent-bg);
+    color: var(--accent-text);
     display: grid;
     place-items: center;
     margin-top: 1px;
@@ -252,7 +334,7 @@
     padding: 16px;
     margin: 16px 0;
     background: var(--panel);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    box-shadow: var(--shadow-md);
     transition: border-color 0.2s ease;
   }
   .step-card.done { border-color: var(--good-line); }
@@ -272,7 +354,7 @@
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.07em;
-    color: var(--accent);
+    color: var(--accent-text);
   }
   .step-card.done .step-badge { color: var(--good); }
 
@@ -282,7 +364,7 @@
     margin-top: 10px;
     border: 1px solid var(--line);
     border-radius: 10px;
-    background: var(--bg);
+    background: var(--inset);
   }
   table {
     border-collapse: collapse;
@@ -395,17 +477,17 @@
     padding: 11px 13px;
     border: 1px solid var(--line);
     border-radius: 10px;
-    background: var(--bg);
+    background: var(--inset);
     cursor: pointer;
     transition: border-color 0.14s ease, background 0.14s ease;
   }
   .opt:hover {
     border-color: var(--info);
-    background: rgba(142, 197, 255, 0.05);
+    background: var(--info-bg);
   }
   .opt.checked {
-    border-color: rgba(255, 200, 87, 0.65);
-    background: rgba(255, 200, 87, 0.07);
+    border-color: var(--accent-line);
+    background: var(--accent-bg);
   }
   .opt input {
     margin-top: 4px;
@@ -469,8 +551,8 @@
     border-radius: var(--radius);
     padding: 16px 18px;
     margin: 16px 0;
-    background: linear-gradient(135deg, rgba(110, 231, 168, 0.14), var(--panel));
-    box-shadow: 0 12px 30px rgba(110, 231, 168, 0.12);
+    background: linear-gradient(135deg, var(--good-bg), var(--panel));
+    box-shadow: var(--shadow-md);
   }
   #exit-box.on { display: block; }
   .exit-row {
@@ -486,7 +568,7 @@
     letter-spacing: 0.16em;
     font-weight: 800;
     color: var(--good);
-    background: var(--bg);
+    background: var(--inset);
     padding: 6px 14px;
     border-radius: 10px;
     border: 1px solid var(--good-line);
@@ -537,10 +619,13 @@
       <h1 id="ui-title">The Hidden Blank</h1>
       <p class="muted" id="ui-subtitle"></p>
     </div>
-    <div class="lang-switch" role="group" aria-label="Language / Язык / Til">
-      <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">ENG</button>
-      <button type="button" class="lang-btn" data-lang="ru" aria-pressed="false">RU</button>
-      <button type="button" class="lang-btn" data-lang="uz" aria-pressed="false">UZB</button>
+    <div class="room-controls">
+      <div class="lang-switch" role="group" aria-label="Language / Язык / Til">
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">ENG</button>
+        <button type="button" class="lang-btn" data-lang="ru" aria-pressed="false">RU</button>
+        <button type="button" class="lang-btn" data-lang="uz" aria-pressed="false">UZB</button>
+      </div>
+      <button type="button" class="theme-mini" id="theme-toggle" aria-label="Toggle color theme">Theme</button>
     </div>
   </header>
 
@@ -837,7 +922,7 @@
   };
 
   try {
-    var savedLang = window.localStorage.getItem("room-1:lang");
+    var savedLang = window.localStorage.getItem("ml-escape:lang") || window.localStorage.getItem("room-1:lang");
     if (savedLang && I18N[savedLang]) { state.lang = savedLang; }
   } catch (e) { /* ignore storage errors */ }
 
@@ -1038,15 +1123,56 @@
     } catch (e) { /* standalone mode */ }
   }
 
+  function notifyHeight() {
+    if (window.self === window.top) { return; }
+    try {
+      parent.postMessage({ type: "ml-height", height: document.documentElement.scrollHeight }, "*");
+    } catch (e) {}
+  }
+
+  function applyTheme(next) {
+    if (next !== "dark" && next !== "light") { return; }
+    document.documentElement.setAttribute("data-theme", next);
+    try { window.localStorage.setItem("ml-escape:theme", next); } catch (e) {}
+    var tBtn = document.getElementById("theme-toggle");
+    if (tBtn) { tBtn.textContent = next === "dark" ? "Light" : "Dark"; }
+  }
+
   document.addEventListener("click", function (e) {
     var langBtn = e.target.closest ? e.target.closest("[data-lang]") : null;
     if (langBtn) {
       var next = langBtn.getAttribute("data-lang");
       if (I18N[next] && next !== state.lang) {
         state.lang = next;
-        try { window.localStorage.setItem("room-1:lang", next); } catch (err) { /* ignore */ }
+        try {
+          window.localStorage.setItem("room-1:lang", next);
+          window.localStorage.setItem("ml-escape:lang", next);
+        } catch (err) { /* ignore */ }
         applyLanguage();
+        notifyHeight();
+        try { parent.postMessage({ type: "ml-lang", lang: next }, "*"); } catch (err) {}
       }
+    }
+  });
+
+  var themeToggle = document.getElementById("theme-toggle");
+  if (themeToggle) {
+    themeToggle.addEventListener("click", function () {
+      var cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+      var next = cur === "dark" ? "light" : "dark";
+      applyTheme(next);
+      try { parent.postMessage({ type: "ml-theme", theme: next }, "*"); } catch (e) {}
+    });
+  }
+
+  window.addEventListener("message", function (e) {
+    if (!e.data) { return; }
+    if (e.data.type === "ml-theme") { applyTheme(e.data.theme); }
+    if (e.data.type === "ml-lang" && I18N[e.data.lang] && e.data.lang !== state.lang) {
+      state.lang = e.data.lang;
+      try { window.localStorage.setItem("ml-escape:lang", e.data.lang); } catch (err) {}
+      applyLanguage();
+      notifyHeight();
     }
   });
 
@@ -1072,10 +1198,19 @@
     }
   });
 
-  document.getElementById("check").addEventListener("click", checkAnswer);
+  document.getElementById("check").addEventListener("click", function () {
+    checkAnswer();
+    notifyHeight();
+  });
 
+  if (window.ResizeObserver) {
+    new ResizeObserver(notifyHeight).observe(document.body);
+  }
+
+  applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
   renderTable();
   applyLanguage();
+  notifyHeight();
 })();
 </script>
 </body>
