@@ -1,12 +1,12 @@
 registerRoom({
   slot: "room-2",
-  status: "todo",
-  title: "Room 2",
-  topic: "",
-  lesson: "",
-  author: "",
-  code: "",
-  fact: "",
-  factSource: "",
-  factChecked: false
+  status: "ready",
+  title: "The Flagged Queue",
+  topic: "Anomaly or entry error",
+  lesson: "M3C2, M5C5",
+  author: "sher-bit",
+  code: "REVIEW6",
+  fact: "A flag or anomaly score is a prompt for review, not a verdict: an unusual purchase can still be legitimate, while an impossible field value like negative tenure is an entry error.",
+  factSource: "M5C5 Student Notes, Activity 3 (Fraud Detection with Isolation Forest) & TOPICS.md T12",
+  factChecked: true
 });
